@@ -1,0 +1,371 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cream: #fff8f0;
+    --paper: #ffffff;
+    --ink: #4a2417;
+    --gold: #d8b477;
+    --rose: #d99a87;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(1100px 540px at 84% -10%, rgba(246, 198, 197, 0.28), transparent 62%),
+      radial-gradient(920px 520px at -8% 16%, rgba(249, 235, 221, 0.85), transparent 60%);
+    background-repeat: no-repeat;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-normal;
+  }
+
+  ::selection {
+    background: #f6c6c5;
+    color: #4a2417;
+  }
+
+  :focus-visible {
+    outline: 2px solid #a75f53;
+    outline-offset: 3px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-wide text-rose-ink;
+  }
+
+  .eyebrow::before {
+    content: '✦';
+    @apply text-[8px] text-gold;
+  }
+
+  .display {
+    @apply font-serif font-light leading-[1.02] tracking-[-0.012em];
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2.5 border border-ink bg-transparent px-6 py-3.5 text-[10px] font-medium uppercase tracking-label text-ink transition duration-300 hover:bg-ink hover:text-cream disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-ink bg-ink text-cream hover:border-rose-ink hover:bg-rose-ink;
+  }
+
+  .btn-ghost {
+    @apply border-line-strong bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-cream;
+  }
+
+  .btn-gold {
+    @apply border-gold bg-gold text-chocolate hover:border-[#c6a05f] hover:bg-[#c6a05f] hover:text-chocolate;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2.5 text-[9px];
+  }
+
+  .field-label {
+    @apply mb-2 block text-[9.5px] font-medium uppercase tracking-label text-[#7c6253];
+  }
+
+  .input {
+    @apply w-full rounded-none border border-line bg-paper px-3.5 py-3 text-sm text-ink outline-none transition placeholder:text-[#9b8577] focus:border-gold focus:ring-2 focus:ring-gold/25 disabled:opacity-60;
+  }
+
+  .textarea {
+    @apply input min-h-[110px] resize-y;
+  }
+
+  .select {
+    @apply input cursor-pointer appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='8'%20viewBox='0%200%2012%208'%3E%3Cpath%20fill='none'%20stroke='%237c6253'%20stroke-width='1.2'%20d='M1%201l5%205%205-5'/%3E%3C/svg%3E")] bg-[length:12px_8px] bg-[right_14px_center] bg-no-repeat pr-10;
+  }
+
+  .link-underline {
+    @apply border-b border-gold pb-1 text-[10px] font-medium uppercase tracking-label text-rose-ink transition hover:border-rose-ink hover:text-ink;
+  }
+
+  .hairline {
+    @apply border-t border-line;
+  }
+
+  .card-luxe {
+    @apply border border-line bg-paper transition duration-500 hover:border-line-strong hover:shadow-soft;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 border border-line-strong bg-paper/90 px-2.5 py-1 text-[9px] font-medium uppercase tracking-label text-ink;
+  }
+
+  .table-luxe {
+    @apply w-full text-left text-sm;
+  }
+
+  .table-luxe thead th {
+    @apply border-b border-line bg-cream/70 px-4 py-3 text-[9px] font-medium uppercase tracking-label text-muted;
+  }
+
+  .table-luxe tbody td {
+    @apply border-b border-line px-4 py-4 align-middle;
+  }
+
+  .table-luxe tbody tr {
+    @apply transition-colors hover:bg-cream/45;
+  }
+
+  .admin-card {
+    @apply border border-line bg-paper;
+  }
+
+  .admin-heading {
+    @apply font-serif text-2xl font-normal sm:text-3xl;
+  }
+
+  .skeleton {
+    @apply animate-pulse bg-line/60;
+  }
+
+  .ornament-rule {
+    @apply flex items-center justify-center gap-3 text-gold;
+  }
+
+  .ornament-rule::before,
+  .ornament-rule::after {
+    content: '';
+    @apply h-px w-16 bg-gradient-to-r from-transparent via-gold/70 to-transparent sm:w-24;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .gold-rule {
+    background: linear-gradient(90deg, transparent, rgba(216, 180, 119, 0.65), transparent);
+  }
+
+  .paper-texture {
+    background-image:
+      radial-gradient(rgba(74, 36, 23, 0.035) 0.6px, transparent 0.6px),
+      radial-gradient(rgba(216, 180, 119, 0.05) 0.6px, transparent 0.6px);
+    background-position: 0 0, 8px 8px;
+    background-size: 16px 16px;
+  }
+
+  .hover-underline {
+    position: relative;
+  }
+
+  .hover-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: currentColor;
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .hover-underline:hover::after,
+  .hover-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Seasonal layer ---------- */
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift, 0px), 112vh, 0);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.seasonal-snow {
+  position: absolute;
+  top: -6vh;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #fff8f0 42%, rgba(246, 198, 197, 0.9) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.seasonal-star {
+  position: absolute;
+  color: #d8b477;
+  animation: twinkle 4.5s ease-in-out infinite;
+  text-shadow: 0 0 12px rgba(216, 180, 119, 0.55);
+  will-change: opacity, transform;
+}
+
+.fairy-bulb {
+  animation: glow-pulse 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(216, 180, 119, 0.85));
+}
+
+.ornament-string {
+  display: block;
+  width: 1px;
+  height: 42px;
+  margin: 0 auto;
+  background: linear-gradient(to bottom, rgba(216, 180, 119, 0), rgba(216, 180, 119, 0.75));
+}
+
+.ornament-cap {
+  display: block;
+  width: 10px;
+  height: 7px;
+  margin: 0 auto -1px;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(180deg, #e8cf9f, #b99253);
+}
+
+.ornament-ball {
+  display: block;
+  border-radius: 9999px;
+  box-shadow:
+    inset -8px -10px 18px rgba(74, 36, 23, 0.28),
+    inset 6px 6px 14px rgba(255, 255, 255, 0.55),
+    0 14px 24px -16px rgba(74, 36, 23, 0.55);
+}
+
+.seasonal-decor {
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .seasonal-snow:nth-child(n + 20) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .seasonal-snow {
+    display: none !important;
+  }
+
+  .seasonal-star,
+  .fairy-bulb,
+  .ornament-ball {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print,
+  .seasonal-decor {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .print-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+
+  .invoice-sheet {
+    box-shadow: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
