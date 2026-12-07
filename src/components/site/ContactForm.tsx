@@ -50,10 +50,10 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="border border-line bg-paper p-6 sm:p-8">
+    <form onSubmit={submit} className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
       <h2 className="font-serif text-2xl">Tell us about your moment</h2>
-      <p className="mt-1 text-[12px] text-muted">Weddings, corporate gifting, a very particular birthday — we would love to help.</p>
-      {error && <div role="alert" className="mt-4 border border-rose/40 bg-rose/5 px-3 py-2 text-xs text-rose-ink">{error}</div>}
+      <p className="mt-1 text-sm text-muted">Birthdays, balloon surprises, corporate gifting, or bespoke gift boxes — we would love to help.</p>
+      {error && <div role="alert" className="mt-4 rounded-xl border border-rose/40 bg-rose/5 px-3 py-2 text-xs text-rose-ink">{error}</div>}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="field-label">Your name</label>
@@ -71,7 +71,7 @@ export function ContactForm() {
           <label htmlFor="occasion" className="field-label">Occasion</label>
           <select id="occasion" value={form.occasion} onChange={(event) => setForm({ ...form, occasion: event.target.value })} className="select">
             <option value="">Select an occasion</option>
-            {['Birthday', 'Anniversary', "Valentine's", 'Wedding', 'Graduation', 'Baby shower', 'Corporate gifting', 'Just because'].map((option) => (
+            {['Birthday Surprise', 'Balloon Bouquet', 'Personalised Gift Box', 'Flower & Gift Combo', 'Anniversary', 'Graduation', 'Corporate Gifting', 'Just Because'].map((option) => (
               <option key={option}>{option}</option>
             ))}
           </select>

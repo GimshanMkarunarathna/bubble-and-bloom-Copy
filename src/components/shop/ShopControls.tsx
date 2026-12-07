@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { PRODUCT_SORTS } from '@/lib/geo';
 
@@ -10,6 +10,14 @@ export function ShopControls({ total, categoryCount }: { total: number; category
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
 
+  const sort = params.get('sort') || 'featured';
+  const q = params.get('q') || '';
+  const [searchValue, setSearchValue] = useState(q);
+
+  useEffect(() => {
+    setSearchValue(q);
+  }, [q]);
+
   function update(key: string, value: string) {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
@@ -17,9 +25,6 @@ export function ShopControls({ total, categoryCount }: { total: number; category
     next.delete('page');
     startTransition(() => router.push(`/shop?${next.toString()}`, { scroll: false }));
   }
-
-  const sort = params.get('sort') || 'featured';
-  const q = params.get('q') || '';
 
   return (
     <div className="flex flex-col gap-4 border-y border-line py-4 lg:flex-row lg:items-center lg:justify-between">
@@ -36,15 +41,15 @@ export function ShopControls({ total, categoryCount }: { total: number; category
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            update('q', String(form.get('q') || ''));
+            update('q', searchValue.trim());
           }}
           className="relative"
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
           <input
             name="q"
-            defaultValue={q}
+            value={searchValue}
+            onChange={(event) => setSearchValue(event.target.value)}
             placeholder="Search gifts"
             aria-label="Search gifts"
             className="input h-10 w-full py-2 pl-9 pr-3 text-xs sm:w-56"

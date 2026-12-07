@@ -5,6 +5,7 @@ import { formatLKR } from '@/lib/money';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CartDrawer } from '@/components/layout/CartDrawer';
+import { WishlistDrawer } from '@/components/layout/WishlistDrawer';
 import { Snowfall } from '@/components/seasonal/SeasonalDecor';
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -27,14 +28,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const announcement =
     seasonal && settings.seasonalMessage
       ? `${settings.seasonalMessage} · ${deliveryNote}`
-      : `${deliveryNote} · Made with care in Colombo`;
+      : `${deliveryNote} · Use code BLOOM10 for 10% off your gift order`;
 
   return (
     <div className="flex min-h-screen flex-col">
       {seasonal && <Snowfall />}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-ink focus:px-4 focus:py-3 focus:text-xs focus:text-cream"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-xs focus:text-cream"
       >
         Skip to content
       </a>
@@ -53,6 +54,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <SiteFooter settings={settings} seasonal={seasonal} />
       <CartDrawer deliveryFee={settings.deliveryFee} freeDeliveryThreshold={settings.freeDeliveryThreshold} />
+      <WishlistDrawer />
     </div>
   );
 }

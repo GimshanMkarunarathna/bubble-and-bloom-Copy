@@ -28,12 +28,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed bottom-5 right-5 z-[100] flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-24 right-5 z-[100] flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2 sm:bottom-28 sm:right-7">
         {toasts.map((entry) => (
           <div
             key={entry.id}
             role="status"
-            className="pointer-events-auto flex items-start gap-3 border border-line bg-paper px-4 py-3.5 text-sm shadow-lift animate-fade-up"
+            className="pointer-events-auto flex items-start gap-3 rounded-2xl border border-white/80 bg-paper/90 px-4 py-3.5 text-sm shadow-lift backdrop-blur-xl animate-fade-up"
           >
             {entry.kind === 'success' && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />}
             {entry.kind === 'error' && <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />}

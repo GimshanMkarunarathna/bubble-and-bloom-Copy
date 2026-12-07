@@ -15,9 +15,9 @@ export function CartDrawer({ deliveryFee, freeDeliveryThreshold }: { deliveryFee
 
   return (
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Shopping bag">
-      <button type="button" aria-label="Close cart" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={closeCart} />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-lift animate-slide-in">
-        <div className="flex items-center justify-between border-b border-line px-5 py-5">
+      <button type="button" aria-label="Close cart" className="absolute inset-0 bg-chocolate/40 backdrop-blur-[3px]" onClick={closeCart} />
+      <aside className="glass-panel absolute right-0 top-0 flex h-full w-full max-w-md flex-col rounded-l-3xl border-l border-white/80 bg-ivory/95 shadow-lift animate-slide-in">
+        <div className="flex items-center justify-between border-b border-line px-6 py-5">
           <div>
             <p className="text-[9px] font-medium uppercase tracking-label text-gold-ink">Your selection</p>
             <h2 className="mt-1 font-serif text-2xl">Shopping bag <span className="text-sm text-muted">({items.length})</span></h2>

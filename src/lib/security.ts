@@ -49,11 +49,14 @@ export function assertSameOrigin(request: Request) {
   const origin = request.headers.get('origin');
   if (!origin) return;
   const host = request.headers.get('host');
+  const forwardedHost = request.headers.get('x-forwarded-host');
   const allowed = new Set(
     [
       process.env.NEXT_PUBLIC_SITE_URL,
       host ? `http://${host}` : null,
       host ? `https://${host}` : null,
+      forwardedHost ? `http://${forwardedHost}` : null,
+      forwardedHost ? `https://${forwardedHost}` : null,
     ].filter(Boolean) as string[],
   );
   if (!allowed.has(origin)) {

@@ -33,10 +33,10 @@ export type SiteSettings = {
 
 export const defaultSettings: SiteSettings = {
   brandName: 'Bubble & Bloom',
-  tagline: 'Where Creativity Blooms',
+  tagline: 'Gifts, Balloons & Celebrations',
   logoUrl: '',
-  contactPhone: '+94 77 123 4567',
-  whatsappNumber: '94771234567',
+  contactPhone: '+94 71 130 8487',
+  whatsappNumber: '94711308487',
   email: 'hello@bubbleandbloom.lk',
   address: 'Colombo, Sri Lanka',
   instagram: 'https://instagram.com',
@@ -52,12 +52,12 @@ export const defaultSettings: SiteSettings = {
   bankDetails: '',
   lowStockThreshold: 5,
   stockPolicy: 'on_confirm',
-  seasonalEnabled: true,
-  seasonalTheme: 'christmas',
+  seasonalEnabled: false,
+  seasonalTheme: 'none',
   seasonalStart: '11-15',
   seasonalEnd: '01-06',
-  seasonalGreeting: 'Christmas at Bubble & Bloom',
-  seasonalMessage: 'Order by 18 December for delivery before Christmas',
+  seasonalGreeting: 'Holiday Collection at Bubble & Bloom',
+  seasonalMessage: 'Order early for bespoke gift & balloon delivery across Sri Lanka',
 };
 
 type SettingsRow = { data: unknown };

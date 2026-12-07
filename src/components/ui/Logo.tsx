@@ -12,17 +12,17 @@ const sealSize = {
 } as const;
 
 const wordSize = {
-  sm: 'text-[12.5px] sm:text-[16px]',
-  md: 'text-[18px] sm:text-[19px]',
+  sm: 'text-[14px] sm:text-[16px]',
+  md: 'text-[19px] sm:text-[21px]',
   lg: 'text-[24px]',
   xl: 'text-[30px]',
 } as const;
 
 const tagSize = {
-  sm: 'text-[6px] tracking-[0.22em] sm:text-[6.5px] sm:tracking-[0.26em]',
-  md: 'text-[7px] tracking-[0.3em]',
-  lg: 'text-[8px] tracking-[0.32em]',
-  xl: 'text-[9px] tracking-[0.34em]',
+  sm: 'text-[9px] tracking-[0.16em] sm:text-[9.5px] sm:tracking-[0.2em]',
+  md: 'text-[9.5px] tracking-[0.22em]',
+  lg: 'text-[10px] tracking-[0.24em]',
+  xl: 'text-[11px] tracking-[0.26em]',
 } as const;
 
 type SealSize = keyof typeof sealSize;

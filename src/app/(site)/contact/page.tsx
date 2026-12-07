@@ -42,7 +42,12 @@ export default async function ContactPage() {
               </li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
-              <a href={`https://wa.me/${settings.whatsappNumber}`} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+              <a
+                href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent("Hello! I'm interested in your gift collection. Could you please share more details?")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary btn-sm"
+              >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </a>
               {settings.instagram && (
@@ -53,21 +58,20 @@ export default async function ContactPage() {
             </div>
           </div>
 
-          <div className="bg-ink p-6 text-cream">
-            <p className="text-[9px] uppercase tracking-[0.24em] text-gold-soft">Corporate &amp; events</p>
-            <h2 className="mt-3 font-serif text-2xl text-white">Planning something larger?</h2>
-            <p className="mt-2 text-[12px] leading-relaxed text-cream/70">
-              We produce branded client gifts, event installations and wedding styling. Share your brief and we
-              will send a tailored proposal.
+          <div className="rounded-2xl bg-ink p-6 text-cream">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gold-soft">Bespoke &amp; group gifting</p>
+            <h2 className="mt-3 font-serif text-2xl text-white">Planning a larger celebration?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-cream/75">
+              We craft custom birthday surprise setups, balloon bouquets, and branded corporate gift hampers. Share your brief and we will send a tailored proposal.
             </p>
-            <a href={`mailto:${settings.email}?subject=Corporate%20or%20event%20enquiry`} className="mt-4 inline-flex items-center gap-2 text-[9px] font-medium uppercase tracking-label text-gold-soft">
+            <a href={`mailto:${settings.email}?subject=Custom%20gifting%20enquiry`} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-soft">
               Email our team <ArrowIcon />
             </a>
           </div>
 
-          <div className="border border-line bg-cream p-5">
-            <p className="text-[10px] uppercase tracking-label text-muted">Existing order?</p>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          <div className="rounded-2xl border border-line bg-cream p-5">
+            <p className="text-[11px] font-semibold uppercase tracking-label text-muted">Existing order?</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
               Track your order with the secure link sent at checkout, or{' '}
               <Link href="/account/orders" className="text-rose-ink underline underline-offset-4">sign in to your account</Link>.
             </p>

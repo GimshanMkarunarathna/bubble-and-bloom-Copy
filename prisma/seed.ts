@@ -17,10 +17,10 @@ const token = () => randomBytes(24).toString('hex');
 
 const settings = {
   brandName: 'Bubble & Bloom',
-  tagline: 'Where Creativity Blooms',
+  tagline: 'Gifts, Balloons & Celebrations',
   logoUrl: '',
-  contactPhone: '+94 77 123 4567',
-  whatsappNumber: '94771234567',
+  contactPhone: '+94 71 130 8487',
+  whatsappNumber: '94711308487',
   email: 'hello@bubbleandbloom.lk',
   address: 'Colombo, Sri Lanka',
   instagram: 'https://instagram.com',
@@ -35,26 +35,24 @@ const settings = {
     'Thank you for choosing Bubble & Bloom. Every gift is made with care — we hope it brings a little joy.',
   bankDetails: 'Bank: Commercial Bank of Ceylon\nAccount name: Bubble & Bloom\nAccount number: 000 000 0000',
   lowStockThreshold: 5,
-  seasonalEnabled: true,
-  seasonalTheme: 'christmas',
+  seasonalEnabled: false,
+  seasonalTheme: 'none',
   seasonalStart: '11-15',
   seasonalEnd: '01-06',
-  seasonalGreeting: 'Christmas at Bubble & Bloom',
-  seasonalMessage: 'Order by 18 December for delivery before Christmas',
+  seasonalGreeting: 'Holiday Collection at Bubble & Bloom',
+  seasonalMessage: 'Order early for bespoke gift & balloon delivery across Sri Lanka',
   stockPolicy: 'on_confirm',
 };
 
 const categoryData = [
-  { name: 'Birthday Gifts', slug: 'birthday-gifts', description: 'Joyful, thoughtful gifts for another year of wonderful.', image: img('balloons'), sortOrder: 1 },
-  { name: 'Anniversary Gifts', slug: 'anniversary-gifts', description: 'Quietly romantic pieces for the moments worth marking.', image: img('necklace'), sortOrder: 2 },
-  { name: "Valentine's Gifts", slug: 'valentines-gifts', description: 'Soft gestures and lasting keepsakes for the one you love.', image: img('red-roses'), sortOrder: 3 },
-  { name: 'Wedding Gifts', slug: 'wedding-gifts', description: 'Elegant gifting for the beginning of a beautiful chapter.', image: img('wedding-aisle'), sortOrder: 4 },
-  { name: 'Graduation Gifts', slug: 'graduation-gifts', description: 'Celebrate the milestone with something made to remember.', image: img('person-gift'), sortOrder: 5 },
-  { name: 'Baby Shower Gifts', slug: 'baby-shower-gifts', description: 'Gentle, keepsake gifts for the smallest new arrival.', image: img('heart-flowers'), sortOrder: 6 },
-  { name: 'Corporate Gifts', slug: 'corporate-gifts', description: 'Considered gifting that carries your brand beautifully.', image: img('banquet'), sortOrder: 7 },
-  { name: 'Personalized Gifts', slug: 'personalized-gifts', description: 'Made personal, down to the last considered detail.', image: img('kraft-gift'), sortOrder: 8 },
-  { name: 'Balloon Arrangements', slug: 'balloon-arrangements', description: 'Sculptural balloons for celebrations big and small.', image: img('balloons'), sortOrder: 9 },
-  { name: 'Custom Gift Boxes', slug: 'custom-gift-boxes', description: 'Curated boxes, styled to your palette and your story.', image: img('pink-gift'), sortOrder: 10 },
+  { name: 'Balloon Bouquets', slug: 'balloon-bouquets', description: 'Floating helium bouquets, confetti bobo balloons, and sculptural clusters styled for unforgettable entrances.', image: '/images/studio/balloon-bouquets.jpg', sortOrder: 1 },
+  { name: 'Premium Gift Boxes', slug: 'premium-gift-boxes', description: 'Velvet-ribbon hampers layered with artisan sweets, scented candles, and curated keepsakes.', image: '/images/studio/premium-gift-boxes.jpg', sortOrder: 2 },
+  { name: 'Birthday Gifts', slug: 'birthday-gifts', description: 'Joyful birthday bundles combining balloons, blooms, and decadent treats made to celebrate another year.', image: '/images/studio/surprise-gifting.jpg', sortOrder: 3 },
+  { name: 'Surprise Gifts', slug: 'surprise-gifts', description: 'Show-stopping reveal crates and thoughtful doorstep deliveries crafted to spark genuine delight.', image: '/images/pink-gift.jpg', sortOrder: 4 },
+  { name: 'Personalized Gifts', slug: 'personalized-gifts', description: 'Custom names, gold-foil monograms, and handwritten wax-sealed notes tailored to one person alone.', image: '/images/studio/personalized-gifts.jpg', sortOrder: 5 },
+  { name: 'Flower & Gift Combos', slug: 'flower-gift-combos', description: 'Hand-arranged rose hatboxes paired with luxury gift parcels and delicate ribbons.', image: '/images/studio/flower-gift-combos.jpg', sortOrder: 6 },
+  { name: 'Cute Accessories', slug: 'cute-accessories', description: 'Fine gold-tone charms, velvet pouches, and dainty add-ons that complete any gift moment.', image: '/images/necklace.jpg', sortOrder: 7 },
+  { name: 'Special Occasion Gifts', slug: 'special-occasion-gifts', description: 'Refined hampers for anniversaries, graduations, baby welcomes, and milestone thank-yous.', image: '/images/studio/hero-gift-balloon.jpg', sortOrder: 8 },
 ];
 
 type OptionSeed = { name: string; type?: 'select' | 'text'; values?: string; required?: boolean };
@@ -67,171 +65,44 @@ const flowerOpts: OptionSeed[] = [
   { name: 'Gift wrap', values: 'Classic,Signature,Luxe' },
 ];
 const balloonOpts: OptionSeed[] = [
-  { name: 'Balloon palette', values: 'Blush,Ivory,Sage,Gold', required: true },
-  { name: 'Personalisation', type: 'text' },
+  { name: 'Balloon palette', values: 'Blush,Ivory,Sage,Champagne Gold', required: true },
+  { name: 'Custom balloon message', type: 'text' },
 ];
 const personalisedOpts: OptionSeed[] = [
-  { name: 'Personalisation', type: 'text', required: true },
-  { name: 'Gift wrap', values: 'Classic,Signature,Luxe' },
+  { name: 'Name or initials', type: 'text', required: true },
+  { name: 'Gift wrap', values: 'Signature,Luxe' },
 ];
-const corporateOpts: OptionSeed[] = [
-  { name: 'Branding', values: 'No branding,Subtle logo,Full branding', required: true },
-  { name: 'Delivery window', values: 'Morning,Afternoon,Evening' },
+const occasionOpts: OptionSeed[] = [
+  { name: 'Occasion tag', values: 'Celebration,Thank You,Congratulations,Executive', required: true },
+  { name: 'Gift wrap', values: 'Signature,Luxe' },
 ];
 const boxOpts: OptionSeed[] = [
   { name: 'Gift wrap', values: 'Signature,Luxe', required: true },
   { name: 'Ribbon colour', values: 'Blush,Gold,Ivory,Noir', required: true },
 ];
-const weddingOpts: OptionSeed[] = [
-  { name: 'Gift wrap', values: 'Signature,Luxe', required: true },
-  { name: 'Card message', type: 'text' },
-];
-const babyOpts: OptionSeed[] = [
-  { name: 'Gift wrap', values: 'Classic,Signature,Luxe' },
-  { name: 'Personalisation', type: 'text' },
-];
 
 const productData = [
-  {
-    name: 'Blush Balloon Cloud', slug: 'blush-balloon-cloud', category: 'balloon-arrangements',
-    price: 850000, cost: 420000, stock: 12, featured: true, isNew: false,
-    short: 'A soft, sculptural balloon cloud finished with hand-tied florals.',
-    description: 'A floating arrangement of blush, ivory and gold balloons, finished with delicate floral details and a hand-tied ribbon. Designed to make an entrance and photographed beautifully.',
-    images: ['balloons'], options: balloonOpts,
-  },
-  {
-    name: 'Petite Bloom Box', slug: 'petite-bloom-box', category: 'birthday-gifts',
-    price: 690000, cost: 320000, stock: 18, featured: true, isNew: false,
-    short: 'A petite hat box of everlasting blooms in a soft seasonal palette.',
-    description: 'An elegant hat box filled with premium artificial blooms, arranged by hand and finished with a satin ribbon. A thoughtful gesture that stays beautiful long after the day.',
-    images: ['story-bouquet', 'pink-gift', 'yellow-flowers'], options: flowerOpts,
-  },
-  {
-    name: 'Golden Hour Gift Set', slug: 'golden-hour-gift-set', category: 'anniversary-gifts',
-    price: 1450000, cost: 780000, stock: 8, featured: true, isNew: false,
-    short: 'A golden-hour palette of keepsakes, wrapped in our signature box.',
-    description: 'A curated anniversary set in warm gold and blush tones. Includes a keepsake jewellery piece, a hand-poured candle and a personalised card, presented in our signature gift box.',
-    images: ['pink-gift', 'necklace', 'black-gifts'], options: wrap,
-  },
-  {
-    name: 'Crimson Rose Arrangement', slug: 'crimson-rose-arrangement', category: 'valentines-gifts',
-    price: 1120000, cost: 500000, stock: 15, featured: true, isNew: false,
-    short: 'Deep crimson roses, arranged with quiet drama.',
-    description: 'A rich arrangement of crimson roses and seasonal foliage, hand-tied and wrapped in ivory paper. Made for declarations, anniversaries and moments that deserve drama.',
-    images: ['red-roses', 'story-bouquet'], options: wrap,
-  },
-  {
-    name: 'Forever Yours Keepsake', slug: 'forever-yours-keepsake', category: 'valentines-gifts',
-    price: 1890000, cost: 950000, stock: 6, featured: false, isNew: false,
-    short: 'A keepsake gift box designed to be remembered.',
-    description: 'A romantic keepsake box with a fine gold-tone necklace, a miniature floral arrangement and a hand-written note. A lasting gesture for the one who holds your heart.',
-    images: ['heart-flowers', 'necklace'], options: wrap,
-  },
-  {
-    name: 'The Wedding Atelier Box', slug: 'the-wedding-atelier-box', category: 'wedding-gifts',
-    price: 2450000, cost: 1200000, stock: 4, featured: true, isNew: false,
-    short: 'A considered wedding gift, styled for the occasion.',
-    description: 'Our most generous wedding gift: a luxe keepsake box with artisan home pieces, a champagne accessory and a personalised card. Beautifully presented for the newlyweds.',
-    images: ['wedding-aisle', 'wedding-table', 'wedding-rings'], options: weddingOpts,
-  },
-  {
-    name: 'Bridal Morning Gift', slug: 'bridal-morning-gift', category: 'wedding-gifts',
-    price: 1675000, cost: 800000, stock: 7, featured: false, isNew: false,
-    short: 'A quiet luxury gift for the morning of the wedding.',
-    description: 'A serene gift set for the bride or bridal party: silk accessories, a delicate floral keepsake and a handwritten note, wrapped in ivory and gold.',
-    images: ['wedding-rings', 'story-bouquet'], options: weddingOpts,
-  },
-  {
-    name: 'Milestone Graduate Set', slug: 'milestone-graduate-set', category: 'graduation-gifts',
-    price: 1200000, cost: 600000, stock: 10, featured: false, isNew: true,
-    short: 'A celebratory gift for the next chapter.',
-    description: 'A personalised graduation set with a keepsake pen, a small floral arrangement and a card made for the milestone. Thoughtful, useful and beautifully presented.',
-    images: ['person-gift', 'kraft-gift'], options: personalisedOpts,
-  },
-  {
-    name: 'Little Wonder Baby Box', slug: 'little-wonder-baby-box', category: 'baby-shower-gifts',
-    price: 975000, cost: 450000, stock: 9, featured: false, isNew: true,
-    short: 'A gentle welcome for the smallest new arrival.',
-    description: 'A soft baby gift box with a cotton keepsake, a plush companion and a hand-tied floral detail. Personalised with the baby\'s name on the gift card.',
-    images: ['heart-flowers', 'kraft-gift', 'story-bouquet'], options: babyOpts,
-  },
-  {
-    name: 'Corporate Concierge Hamper', slug: 'corporate-concierge-hamper', category: 'corporate-gifts',
-    price: 3200000, cost: 1800000, stock: 5, featured: true, isNew: false,
-    short: 'A generous corporate hamper with your brand, considered.',
-    description: 'A premium hamper of artisan treats and desk keepsakes, presented in a noir gift box with gold detailing. Branding can be added to the box and card.',
-    images: ['black-gifts', 'banquet'], options: corporateOpts,
-  },
-  {
-    name: 'Executive Thank-You Crate', slug: 'executive-thank-you-crate', category: 'corporate-gifts',
-    price: 2150000, cost: 1100000, stock: 8, featured: false, isNew: false,
-    short: 'A refined thank-you for clients and colleagues.',
-    description: 'A hand-finished crate of gourmet treats and a small desk object, wrapped in our signature palette. A graceful way to say thank you.',
-    images: ['person-gift', 'black-gifts', 'kraft-gift'], options: corporateOpts,
-  },
-  {
-    name: 'Monogram Keepsake Box', slug: 'monogram-keepsake-box', category: 'personalized-gifts',
-    price: 1550000, cost: 700000, stock: 11, featured: true, isNew: false,
-    short: 'A personalised keepsake box, monogrammed by hand.',
-    description: 'A keepsake box monogrammed with your initials, filled with a candle, a small floral detail and a personalised note. Made to be kept.',
-    images: ['kraft-gift', 'pink-gift'], options: personalisedOpts,
-  },
-  {
-    name: 'Bespoke Name Gift', slug: 'bespoke-name-gift', category: 'personalized-gifts',
-    price: 790000, cost: 300000, stock: 20, featured: false, isNew: true,
-    short: 'Their name, beautifully styled in a small gift box.',
-    description: 'A petite personalised gift with a name or short message styled in our studio. Choose the palette and we will make it feel entirely theirs.',
-    images: ['pink-gift', 'person-gift'], options: personalisedOpts,
-  },
-  {
-    name: 'Champagne Balloon Arch', slug: 'champagne-balloon-arch', category: 'balloon-arrangements',
-    price: 1950000, cost: 900000, stock: 7, featured: true, isNew: false,
-    short: 'A statement balloon arch for celebrations with presence.',
-    description: 'A sculptural balloon arch in champagne, ivory and gold, styled on site for birthdays, engagements and brand moments. Installation available within Colombo.',
-    images: ['balloons'], options: balloonOpts,
-  },
-  {
-    name: 'Pastel Celebration Bundle', slug: 'pastel-celebration-bundle', category: 'birthday-gifts',
-    price: 1390000, cost: 650000, stock: 13, featured: false, isNew: true,
-    short: 'A soft pastel bundle of balloons, blooms and small delights.',
-    description: 'A celebration in a box: pastel balloons, a petite bloom arrangement and a few small treats, styled to feel joyful without ever feeling loud.',
-    images: ['balloons', 'pink-gift', 'yellow-flowers'], options: balloonOpts,
-  },
-  {
-    name: 'Noir & Gold Gift Box', slug: 'noir-and-gold-gift-box', category: 'custom-gift-boxes',
-    price: 2750000, cost: 1400000, stock: 3, featured: true, isNew: false,
-    short: 'Our most dramatic box: noir, gold and quiet luxury.',
-    description: 'A deep noir gift box with gold ribbon and a curated selection of keepsakes. Designed for milestone moments and clients who appreciate the exceptional.',
-    images: ['black-gifts', 'necklace'], options: boxOpts,
-  },
-  {
-    name: 'Sweet Serenity Hamper', slug: 'sweet-serenity-hamper', category: 'custom-gift-boxes',
-    price: 1850000, cost: 900000, stock: 9, featured: false, isNew: false,
-    short: 'A calming hamper of sweets, blooms and small comforts.',
-    description: 'A gentle hamper of artisan sweets, a small floral arrangement and a candle, presented in a keepsake box. Made for slow mornings and thoughtful gestures.',
-    images: ['white-sweets', 'kraft-gift', 'heart-flowers'], options: boxOpts,
-  },
-  {
-    name: 'Everlasting Bloom Basket', slug: 'everlasting-bloom-basket', category: 'anniversary-gifts',
-    price: 1090000, cost: 480000, stock: 14, featured: false, isNew: true,
-    short: 'Everlasting blooms, gathered in a hand-finished basket.',
-    description: 'A generous basket of premium artificial blooms in a warm, sunlit palette. Arranged by hand and made to stay beautiful for years.',
-    images: ['yellow-flowers', 'story-bouquet'], options: flowerOpts,
-  },
-  {
-    name: 'Golden Charm Keepsake', slug: 'golden-charm-keepsake', category: 'anniversary-gifts',
-    price: 2250000, cost: 1100000, stock: 5, featured: false, isNew: true,
-    short: 'A fine gold-tone charm, presented with a handwritten note.',
-    description: 'A delicate gold-tone charm on a fine chain, presented in a soft jewellery box with a personalised note. A quiet, lasting gesture.',
-    images: ['necklace', 'pink-gift'], options: wrap,
-  },
-  {
-    name: 'Mini Surprise Box', slug: 'mini-surprise-box', category: 'birthday-gifts',
-    price: 550000, cost: 220000, stock: 25, featured: false, isNew: true,
-    short: 'A small surprise, thoughtfully put together.',
-    description: 'A petite gift box with a candle, a sweet treat and a handwritten note. The perfect little something for a birthday, a thank-you or just because.',
-    images: ['kraft-gift', 'pink-gift'], options: boxOpts,
-  },
+  { name: 'Blush Balloon Cloud', slug: 'blush-balloon-cloud', category: 'balloon-bouquets', price: 850000, cost: 420000, stock: 12, featured: true, isNew: false, short: 'A floating blush, ivory, and gold confetti balloon bouquet finished with silk ribbons.', description: 'A floating arrangement of blush, pearl ivory, and champagne gold balloons paired with a crystal-clear confetti bobo orb and silk tassels. Designed to make an entrance at birthdays and surprises.', images: ['/images/studio/balloon-bouquets.jpg', '/images/balloons.jpg'], options: balloonOpts },
+  { name: 'Golden Champagne Balloon Bouquet', slug: 'golden-champagne-balloon-bouquet', category: 'balloon-bouquets', price: 1250000, cost: 580000, stock: 10, featured: true, isNew: true, short: 'Luminous pearl and champagne balloons weighted with a keepsake mini box.', description: 'Elevated helium balloon bouquet featuring chrome gold, cream pearl, and soft rose orbs tethered to a weighted ribbon box ready for gifting.', images: ['/images/balloons.jpg', '/images/studio/hero-gift-balloon.jpg'], options: balloonOpts },
+  { name: 'Bespoke Helium Bubble Arrangement', slug: 'bespoke-helium-bubble-arrangement', category: 'balloon-bouquets', price: 1950000, cost: 900000, stock: 7, featured: false, isNew: false, short: 'Sculptural oversized bubble balloon cluster personalised with vinyl lettering.', description: 'A statement balloon bouquet anchored by a crystal bubble balloon with custom lettering, surrounded by organic blush and gold latex clusters.', images: ['/images/studio/hero-gift-balloon.jpg', '/images/studio/balloon-bouquets.jpg'], options: balloonOpts },
+  { name: 'Noir & Gold Luxury Gift Box', slug: 'noir-and-gold-gift-box', category: 'premium-gift-boxes', price: 2750000, cost: 1400000, stock: 5, featured: true, isNew: false, short: 'Our dramatic signature hamper in noir and brushed gold.', description: 'A deep matte noir keepsake box tied with satin gold ribbon, packed with artisan truffles, a hand-poured candle, fine accessories, and a wax-sealed note.', images: ['/images/black-gifts.jpg', '/images/studio/premium-gift-boxes.jpg'], options: boxOpts },
+  { name: 'Signature Studio Gift Hamper', slug: 'signature-studio-gift-hamper', category: 'premium-gift-boxes', price: 2150000, cost: 1050000, stock: 9, featured: true, isNew: true, short: 'An open-lid luxury hamper filled with scented candle, chocolates, and dried florals.', description: 'Styled in warm cream and rose gold, our studio hamper layers a botanical soy candle, artisan dark truffles, dried lagurus stems, and custom tissue wrap.', images: ['/images/studio/premium-gift-boxes.jpg', '/images/pink-gift.jpg'], options: boxOpts },
+  { name: 'Sweet Serenity Comfort Hamper', slug: 'sweet-serenity-hamper', category: 'premium-gift-boxes', price: 1850000, cost: 900000, stock: 9, featured: false, isNew: false, short: 'A calming box of artisan confections, soft blooms, and warm candle light.', description: 'Curated for quiet mornings and thoughtful gestures — handcrafted sweets paired with preserved florals and a luxury scented candle in a keepsake box.', images: ['/images/white-sweets.jpg', '/images/kraft-gift.jpg', '/images/studio/premium-gift-boxes.jpg'], options: boxOpts },
+  { name: 'Pastel Celebration Birthday Bundle', slug: 'pastel-celebration-bundle', category: 'birthday-gifts', price: 1390000, cost: 650000, stock: 13, featured: true, isNew: true, short: 'Pastel balloons, gourmet macarons, a bloom box, and ribbon-tied birthday treats.', description: 'A joyful birthday celebration in one delivery: pastel macarons, signature gift box, mini floral posy, and a celebratory card written by hand.', images: ['/images/studio/surprise-gifting.jpg', '/images/studio/balloon-bouquets.jpg', '/images/pink-gift.jpg'], options: balloonOpts },
+  { name: 'Petite Birthday Bloom Hatbox', slug: 'petite-bloom-box', category: 'birthday-gifts', price: 690000, cost: 320000, stock: 18, featured: false, isNew: false, short: 'A charming hat box of everlasting blooms in a soft birthday palette.', description: 'An elegant hat box filled with premium blooms, arranged by hand and finished with a satin ribbon and birthday note.', images: ['/images/story-bouquet.jpg', '/images/pink-gift.jpg'], options: flowerOpts },
+  { name: 'Confetti Birthday Surprise Box', slug: 'confetti-birthday-surprise-box', category: 'birthday-gifts', price: 950000, cost: 430000, stock: 14, featured: false, isNew: true, short: 'Layered birthday keepsake box with mini treats, candle, and silk bow.', description: 'Designed for doorstep birthday smiles — packed with artisan sweets, a warm vanilla candle, and celebratory ribbons.', images: ['/images/pink-gift.jpg', '/images/studio/surprise-gifting.jpg'], options: wrap },
+  { name: 'Midnight Surprise Reveal Crate', slug: 'midnight-surprise-reveal-crate', category: 'surprise-gifts', price: 1650000, cost: 800000, stock: 8, featured: true, isNew: false, short: 'A surprise doorstep gift curated for spontaneous delight and big smiles.', description: 'Wrapped in layered tissue and velvet ribbon, this surprise reveal box pairs curated treats with an unforgettable unboxing moment.', images: ['/images/person-gift.jpg', '/images/black-gifts.jpg'], options: wrap },
+  { name: 'Mini Joy Surprise Box', slug: 'mini-surprise-box', category: 'surprise-gifts', price: 550000, cost: 220000, stock: 25, featured: false, isNew: true, short: 'A petite pick-me-up parcel with sweet treats, candle, and personal note.', description: 'The ideal just-because surprise — compact, beautifully wrapped, and finished with a handwritten studio card.', images: ['/images/kraft-gift.jpg', '/images/pink-gift.jpg'], options: boxOpts },
+  { name: 'Monogram Keepsake Gift Box', slug: 'monogram-keepsake-box', category: 'personalized-gifts', price: 1550000, cost: 700000, stock: 11, featured: true, isNew: false, short: 'A matte keepsake box finished with gold-foil initials and wax-sealed card.', description: 'Bespoke gift box stamped with custom gold-foil initials, lined with velvet ribbon, scented candle, and a wax-sealed personal letter.', images: ['/images/studio/personalized-gifts.jpg', '/images/kraft-gift.jpg'], options: personalisedOpts },
+  { name: 'Bespoke Engraved Name Gift', slug: 'bespoke-name-gift', category: 'personalized-gifts', price: 790000, cost: 300000, stock: 20, featured: false, isNew: true, short: 'Their name styled in gold lettering on a curated gift box.', description: 'A deeply personal gift box finished with custom name lettering, delicate florals, and tailored ribbon colour.', images: ['/images/kraft-gift.jpg', '/images/studio/personalized-gifts.jpg'], options: personalisedOpts },
+  { name: 'Custom Initials Studio Set', slug: 'custom-initials-studio-set', category: 'personalized-gifts', price: 1290000, cost: 580000, stock: 12, featured: false, isNew: false, short: 'Custom monogrammed stationery, keepsake box, and satin ribbon finish.', description: 'Made to be kept forever — personalised with initials and presented with our signature blush and ivory detailing.', images: ['/images/pink-gift.jpg', '/images/studio/personalized-gifts.jpg'], options: personalisedOpts },
+  { name: 'Blush Rose & Gift Combo', slug: 'blush-rose-gift-combo', category: 'flower-gift-combos', price: 1890000, cost: 920000, stock: 10, featured: true, isNew: true, short: 'Cream hatbox of fresh pink roses paired with a matching ribboned gift box.', description: 'Our signature pairing: lush pink and cream roses arranged in a studio hatbox alongside a curated luxury gift parcel and wax-sealed card.', images: ['/images/studio/flower-gift-combos.jpg', '/images/story-bouquet.jpg'], options: flowerOpts },
+  { name: 'Crimson Rose & Keepsake Duo', slug: 'crimson-rose-arrangement', category: 'flower-gift-combos', price: 1120000, cost: 500000, stock: 15, featured: false, isNew: false, short: 'Deep crimson roses arranged with foliage and paired with a gift card.', description: 'A rich bouquet of crimson roses hand-tied in ivory wrap, ideal for romantic gestures and heartfelt celebrations.', images: ['/images/red-roses.jpg', '/images/studio/flower-gift-combos.jpg'], options: wrap },
+  { name: 'Sunlit Everlasting Bloom Basket', slug: 'everlasting-bloom-basket', category: 'flower-gift-combos', price: 1090000, cost: 480000, stock: 14, featured: false, isNew: true, short: 'Warm sunlit blooms arranged in a woven basket for lasting joy.', description: 'A cheerful basket of sunlit florals arranged by hand and made to brighten a room for months to come.', images: ['/images/yellow-flowers.jpg', '/images/story-bouquet.jpg'], options: flowerOpts },
+  { name: 'Golden Charm Keepsake Necklace', slug: 'golden-charm-keepsake', category: 'cute-accessories', price: 1450000, cost: 680000, stock: 8, featured: false, isNew: true, short: 'Dainty gold-tone pendant presented inside a velvet-lined gift box.', description: 'A delicate gold-tone charm necklace paired with a miniature bloom sprig and handwritten card.', images: ['/images/necklace.jpg', '/images/pink-gift.jpg'], options: wrap },
+  { name: 'Sweetheart Floral Pouch & Charm', slug: 'sweetheart-floral-pouch', category: 'cute-accessories', price: 680000, cost: 290000, stock: 16, featured: false, isNew: false, short: 'Cute keepsake pouch with miniature preserved heart florals.', description: 'An adorable gift add-on featuring preserved heart blooms and dainty ribbon accents, ready to tuck beside a larger box or gift solo.', images: ['/images/heart-flowers.jpg', '/images/necklace.jpg'], options: wrap },
+  { name: 'Golden Hour Celebration Set', slug: 'golden-hour-gift-set', category: 'special-occasion-gifts', price: 1450000, cost: 740000, stock: 10, featured: true, isNew: false, short: 'Our iconic pairing of blush balloons, peonies, and keepsake gift boxes.', description: 'A golden-hour celebration set uniting a mini balloon cluster, keepsake candle, fine jewellery accent, and wax-sealed personalised card.', images: ['/images/studio/hero-gift-balloon.jpg', '/images/studio/premium-gift-boxes.jpg'], options: occasionOpts },
+  { name: 'Executive Thank-You Hamper', slug: 'corporate-concierge-hamper', category: 'special-occasion-gifts', price: 3200000, cost: 1750000, stock: 6, featured: false, isNew: false, short: 'A generous celebration hamper tailored for milestones, clients, and VIP gifting.', description: 'Artisan gourmet treats and keepsake desk objects presented in a noir gift box with satin gold detailing and optional custom card.', images: ['/images/banquet.jpg', '/images/black-gifts.jpg'], options: occasionOpts },
 ];
 
 async function main() {
@@ -332,7 +203,7 @@ async function main() {
         isNewArrival: product.isNew,
         images: {
           create: product.images.map((image, imageIndex) => ({
-            url: img(image),
+            url: image.startsWith('/') ? image : img(image),
             alt: product.name,
             sortOrder: imageIndex,
           })),
@@ -368,11 +239,11 @@ async function main() {
     note?: string;
   }[] = [
     { customer: 'customer', items: [{ slug: 'golden-hour-gift-set', qty: 1 }, { slug: 'petite-bloom-box', qty: 1 }], status: 'DELIVERED', payment: 'PAID', days: 150, method: 'Card on Delivery' },
-    { customer: 'guest', items: [{ slug: 'the-wedding-atelier-box', qty: 1 }], status: 'DELIVERED', payment: 'PAID', days: 120, method: 'Bank Transfer' },
+    { customer: 'guest', items: [{ slug: 'blush-rose-gift-combo', qty: 1 }], status: 'DELIVERED', payment: 'PAID', days: 120, method: 'Bank Transfer' },
     { customer: 'customer', items: [{ slug: 'blush-balloon-cloud', qty: 1 }], status: 'CANCELLED', payment: 'UNPAID', days: 90, method: 'Cash on Delivery', note: 'Customer rescheduled the celebration.' },
     { customer: 'guest', items: [{ slug: 'corporate-concierge-hamper', qty: 1 }], status: 'DELIVERED', payment: 'PAID', days: 60, method: 'Bank Transfer' },
     { customer: 'customer', items: [{ slug: 'everlasting-bloom-basket', qty: 2 }], status: 'DISPATCHED', payment: 'PARTIAL', days: 30, method: 'Bank Transfer' },
-    { customer: 'guest', items: [{ slug: 'little-wonder-baby-box', qty: 1 }, { slug: 'mini-surprise-box', qty: 1 }], status: 'PREPARING', payment: 'UNPAID', days: 12, method: 'Cash on Delivery' },
+    { customer: 'guest', items: [{ slug: 'pastel-celebration-bundle', qty: 1 }, { slug: 'mini-surprise-box', qty: 1 }], status: 'PREPARING', payment: 'UNPAID', days: 12, method: 'Cash on Delivery' },
     { customer: 'customer', items: [{ slug: 'crimson-rose-arrangement', qty: 1 }], status: 'CONFIRMED', payment: 'UNPAID', days: 4, method: 'Cash on Delivery' },
     { customer: 'guest', items: [{ slug: 'monogram-keepsake-box', qty: 1 }], status: 'PENDING', payment: 'UNPAID', days: 1, method: 'Cash on Delivery' },
   ];

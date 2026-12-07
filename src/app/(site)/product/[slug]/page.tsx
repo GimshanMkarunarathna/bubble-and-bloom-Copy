@@ -6,6 +6,7 @@ import { Check, HeartHandshake, Package, RefreshCcw, Truck } from 'lucide-react'
 import { prisma } from '@/lib/prisma';
 import { getSettings } from '@/lib/settings';
 import { formatLKR } from '@/lib/money';
+import { getCompareAtPrice, getDiscountPercent } from '@/lib/catalog-meta';
 import { ProductGallery } from '@/components/shop/ProductGallery';
 import { ProductPurchase } from '@/components/shop/ProductPurchase';
 import { ProductCard } from '@/components/ui/ProductCard';
@@ -41,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const related = await prisma.product.findMany({
     where: { isActive: true, categoryId: product.categoryId, id: { not: product.id } },
-    include: { images: { orderBy: { sortOrder: 'asc' }, take: 2 }, category: true },
+    include: { images: { orderBy: { sortOrder: 'asc' }, take: 2 }, options: { orderBy: { sortOrder: 'asc' } }, category: true },
     orderBy: { isFeatured: 'desc' },
     take: 3,
   });
@@ -56,11 +57,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               isActive: true,
               id: { notIn: [product.id, ...related.map((entry) => entry.id)] },
             },
-            include: { images: { orderBy: { sortOrder: 'asc' }, take: 2 }, category: true },
+            include: { images: { orderBy: { sortOrder: 'asc' }, take: 2 }, options: { orderBy: { sortOrder: 'asc' } }, category: true },
             orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
             take: 3 - related.length,
           })),
         ];
+
+  const compareAt = getCompareAtPrice(product.slug, product.price);
+  const discountPct = getDiscountPercent(product.slug, product.price);
 
   return (
     <div>
@@ -83,16 +87,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="lg:sticky lg:top-32 lg:self-start">
             <p className="eyebrow mb-4">{product.category.name}</p>
             <h1 className="display text-[clamp(2.3rem,4.8vw,3.9rem)]">{product.name}</h1>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <p className="font-serif text-2xl">{formatLKR(product.price)}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3.5">
+              <p className="font-serif text-2xl font-medium tabular-nums sm:text-3xl">{formatLKR(product.price)}</p>
+              {compareAt && (
+                <p className="text-base tabular-nums text-muted line-through">{formatLKR(compareAt)}</p>
+              )}
+              {discountPct && product.stock > 0 && (
+                <span className="rounded-full bg-rose-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
+                  Save {discountPct}%
+                </span>
+              )}
               {product.stock > 0 ? (
-                <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-label text-emerald-800">
-                  <Check className="h-3.5 w-3.5" /> In the studio
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800">
+                  <Check className="h-3.5 w-3.5" /> Ready in studio
                 </span>
               ) : (
-                <span className="text-[10px] uppercase tracking-label text-rose-ink">Sold out</span>
+                <span className="text-xs font-medium text-rose-ink">Sold out</span>
               )}
-              {product.isNewArrival && <span className="badge">New arrival</span>}
+              {product.isNewArrival && !discountPct && <span className="badge">New arrival</span>}
             </div>
             <p className="mt-5 text-[15px] leading-[1.85] text-muted">{product.shortDescription}</p>
 

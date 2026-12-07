@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
@@ -77,7 +78,11 @@ export default async function ShopPage({
     prisma.product.count({ where }),
     prisma.product.findMany({
       where,
-      include: { images: { orderBy: { sortOrder: 'asc' }, take: 2 }, category: true },
+      include: {
+        images: { orderBy: { sortOrder: 'asc' }, take: 2 },
+        options: { orderBy: { sortOrder: 'asc' } },
+        category: true,
+      },
       orderBy,
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
@@ -210,7 +215,9 @@ export default async function ShopPage({
       </section>
 
       <section className="container-site py-8 sm:py-10">
-        <ShopControls total={total} categoryCount={visibleCategories.length} />
+        <Suspense fallback={<div className="h-14 border-y border-line" />}>
+          <ShopControls total={total} categoryCount={visibleCategories.length} />
+        </Suspense>
 
         <div className="mt-7 grid gap-8 lg:grid-cols-[210px_1fr] lg:gap-10">
           <aside className="lg:sticky lg:top-28 lg:self-start">
