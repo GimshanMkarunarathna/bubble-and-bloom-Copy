@@ -23,6 +23,7 @@ type MockStore = {
   stockMovements: Row[];
   counters: Row[];
   siteSettings: Row[];
+  mediaAssets: Row[];
 };
 
 const globalForPrisma = globalThis as unknown as {
@@ -541,6 +542,7 @@ function createInitialStore(): MockStore {
     stockMovements: [],
     counters,
     siteSettings,
+    mediaAssets: [],
   };
 }
 
@@ -1073,6 +1075,7 @@ function getMockPrisma(): PrismaClient {
     stockMovement: makeDelegate('stockMovements', store),
     counter: makeDelegate('counters', store),
     siteSetting: makeDelegate('siteSettings', store),
+    mediaAsset: makeDelegate('mediaAssets', store),
     $connect: async () => undefined,
     $disconnect: async () => undefined,
   };

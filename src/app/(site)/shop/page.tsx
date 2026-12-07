@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getSettings, isSeasonActive } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ShopControls } from '@/components/shop/ShopControls';
@@ -69,7 +70,7 @@ export default async function ShopPage({
             ? [{ name: 'asc' }]
             : [{ isFeatured: 'desc' }, { createdAt: 'desc' }];
 
-  const [categories, total, products, settings] = await Promise.all([
+  const [categories, total, products, settings, websiteImages] = await Promise.all([
     prisma.category.findMany({
       where: { isActive: true },
       orderBy: { sortOrder: 'asc' },
@@ -88,8 +89,12 @@ export default async function ShopPage({
       take: PAGE_SIZE,
     }),
     getSettings(),
+    getPublishedWebsiteImages(),
   ]);
 
+  const headerBannerUrl = category ? category.image || '' : websiteImages['shop.defaultBanner']?.url || '';
+  const headerBannerAlt = category ? category.name : websiteImages['shop.defaultBanner']?.alt || 'Curated luxury gift hampers and floating balloons';
+  const sidebarCardImage = websiteImages['shop.sidebarCardImage'];
   const seasonal = isSeasonActive(settings);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -159,6 +164,11 @@ export default async function ShopPage({
         </ul>
       </div>
       <div className="relative overflow-hidden border border-gold/30 bg-blush/45 p-5">
+        {sidebarCardImage?.url && (
+          <div className="relative mb-3 aspect-[5/3] overflow-hidden border border-gold/25 bg-paper">
+            <Image src={sidebarCardImage.url} alt={sidebarCardImage.alt || 'Bubble & Bloom studio'} fill sizes="210px" className="object-cover" />
+          </div>
+        )}
         <Gift className="h-5 w-5 text-gold" strokeWidth={1.3} />
         <p className="mt-3 font-serif text-xl leading-snug">Need a little help?</p>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
@@ -203,10 +213,10 @@ export default async function ShopPage({
                 </p>
               )}
             </div>
-            {category?.image && (
+            {headerBannerUrl && (
               <div className="relative hidden h-36 w-56 overflow-hidden rounded-t-[90px] border border-gold/30 bg-blush p-1.5 sm:block">
                 <div className="relative h-full w-full overflow-hidden rounded-t-[84px]">
-                  <Image src={category.image} alt={category.name} fill sizes="224px" className="object-cover" />
+                  <Image src={headerBannerUrl} alt={headerBannerAlt} fill sizes="224px" className="object-cover" />
                 </div>
               </div>
             )}

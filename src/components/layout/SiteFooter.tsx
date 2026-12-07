@@ -25,7 +25,15 @@ const helpLinks = [
 const WHATSAPP_URL =
   'https://wa.me/94711308487?text=Hello%21%20I%27m%20interested%20in%20your%20gift%20collection.%20Could%20you%20please%20share%20more%20details%3F';
 
-export function SiteFooter({ settings }: { settings: SiteSettings; seasonal?: boolean }) {
+export function SiteFooter({
+  settings,
+  footerLogoUrl,
+}: {
+  settings: SiteSettings;
+  footerLogoUrl?: string;
+  seasonal?: boolean;
+}) {
+  const resolvedLogo = footerLogoUrl !== undefined ? footerLogoUrl : settings.logoUrl;
   return (
     <footer className="relative overflow-hidden bg-chocolate text-cream">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
@@ -34,7 +42,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings; seasonal?: bo
 
       <div className="container-site relative grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.85fr_0.85fr_1.15fr]">
         <div>
-          <Logo brandName={settings.brandName} tagline={settings.tagline} logoUrl={settings.logoUrl} size="lg" tone="light" />
+          <Logo brandName={settings.brandName} tagline={settings.tagline} logoUrl={resolvedLogo} size="lg" tone="light" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-cream/70">
             Luxury gift hampers, sculptural balloon bouquets, floral pairings, and personalised surprises — crafted by hand in Colombo and delivered across Sri Lanka.
           </p>

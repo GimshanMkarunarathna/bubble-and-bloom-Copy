@@ -8,6 +8,7 @@ import {
   Boxes,
   ChevronRight,
   FileText,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ const links = [
   { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/customers', label: 'Customers', icon: Users },
   { href: '/admin/invoices', label: 'Billing & invoices', icon: FileText },
+  { href: '/admin/images', label: 'Website Content & Image Manager', icon: Images },
   { href: '/admin/settings', label: 'Studio settings', icon: Settings },
 ];
 

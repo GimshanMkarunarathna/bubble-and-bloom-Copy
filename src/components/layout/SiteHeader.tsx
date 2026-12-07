@@ -33,6 +33,7 @@ export function SiteHeader({
   brandName,
   tagline,
   logoUrl,
+  shopMenuSpotlight,
   categories,
   customerName,
   announcement,
@@ -41,6 +42,7 @@ export function SiteHeader({
   brandName: string;
   tagline: string;
   logoUrl: string;
+  shopMenuSpotlight?: { url: string; alt: string };
   categories: NavCategory[];
   customerName: string | null;
   announcement: string;
@@ -240,13 +242,15 @@ export function SiteHeader({
                           onClick={closeAllMenus}
                           className="group relative block min-h-[210px] overflow-hidden rounded-2xl bg-blush"
                         >
-                          <Image
-                            src="/images/studio/hero-gift-balloon.jpg"
-                            alt="Curated balloon bouquet and luxury gift boxes"
-                            fill
-                            sizes="230px"
-                            className="object-cover transition duration-700 group-hover:scale-105"
-                          />
+                          {shopMenuSpotlight?.url && (
+                            <Image
+                              src={shopMenuSpotlight.url}
+                              alt={shopMenuSpotlight.alt || 'Curated balloon bouquet and luxury gift boxes'}
+                              fill
+                              sizes="230px"
+                              className="object-cover transition duration-700 group-hover:scale-105"
+                            />
+                          )}
                           <span className="absolute inset-0 bg-gradient-to-t from-chocolate/80 via-chocolate/15 to-transparent" />
                           <span className="absolute inset-x-0 bottom-0 p-4">
                             <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-soft">

@@ -1,12 +1,16 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Clock3, Instagram, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { getSettings } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { ContactForm } from '@/components/site/ContactForm';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Contact' };
 
 export default async function ContactPage() {
-  const settings = await getSettings();
+  const [settings, websiteImages] = await Promise.all([getSettings(), getPublishedWebsiteImages()]);
+  const studioImage = websiteImages['contact.studioImage'];
 
   return (
     <div className="container-site py-12 sm:py-16">
@@ -21,6 +25,17 @@ export default async function ContactPage() {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div className="space-y-6">
+          {studioImage?.url && (
+            <div className="relative aspect-[3/2] overflow-hidden border border-line bg-blush">
+              <Image
+                src={studioImage.url}
+                alt={studioImage.alt || 'Bubble & Bloom Colombo gifting studio'}
+                fill
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                className="object-cover"
+              />
+            </div>
+          )}
           <div className="border border-line bg-paper p-6">
             <h2 className="text-[10px] font-medium uppercase tracking-label text-gold-ink">Studio details</h2>
             <ul className="mt-4 space-y-4 text-[13px] leading-relaxed text-ink-soft">

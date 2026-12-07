@@ -2,22 +2,33 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeartHandshake, Leaf, PenLine, Sparkles } from 'lucide-react';
 import { getSettings } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Our story' };
 
 const WHATSAPP_URL =
   'https://wa.me/94711308487?text=Hello%21%20I%27m%20interested%20in%20your%20gift%20collection.%20Could%20you%20please%20share%20more%20details%3F';
 
 export default async function AboutPage() {
-  await getSettings();
+  const [, websiteImages] = await Promise.all([getSettings(), getPublishedWebsiteImages()]);
+  const heroBg = websiteImages['about.heroBackground'];
+  const storyPortrait = websiteImages['about.storyPortrait'];
+  const showcaseCards = [
+    { slot: websiteImages['about.showcase1'], label: 'Luxury Gift Boxes' },
+    { slot: websiteImages['about.showcase2'], label: 'Personalized Keepsakes' },
+    { slot: websiteImages['about.showcase3'], label: 'Balloon Bouquets' },
+  ].filter((card) => Boolean(card.slot?.url));
 
   return (
     <div>
       <section className="relative overflow-hidden bg-chocolate text-cream">
         <div className="absolute inset-0 opacity-45">
-          <Image src="/images/studio/hero-gift-balloon.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
+          {heroBg?.url && (
+            <Image src={heroBg.url} alt={heroBg.alt || ''} fill priority sizes="100vw" className="object-cover" />
+          )}
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-chocolate via-chocolate/85 to-chocolate/35" />
         <div className="container-site relative py-20 sm:py-28">
@@ -35,13 +46,15 @@ export default async function AboutPage() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal className="relative">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-blush shadow-lift">
-              <Image
-                src="/images/studio/flower-gift-combos.jpg"
-                alt="Hand-arranged rose hatbox and gift box at Bubble & Bloom"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+              {storyPortrait?.url && (
+                <Image
+                  src={storyPortrait.url}
+                  alt={storyPortrait.alt || 'Hand-arranged rose hatbox and gift box at Bubble & Bloom'}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
             </div>
           </Reveal>
           <div className="max-w-lg self-center">
@@ -91,21 +104,17 @@ export default async function AboutPage() {
 
       <section className="container-site py-16 sm:py-24">
         <div className="grid gap-6 md:grid-cols-3">
-          {[
-            { src: '/images/studio/premium-gift-boxes.jpg', alt: 'Luxury gift box filled with artisan treats and florals', label: 'Luxury Gift Boxes' },
-            { src: '/images/studio/personalized-gifts.jpg', alt: 'Monogrammed keepsake gift box with velvet ribbon', label: 'Personalized Keepsakes' },
-            { src: '/images/studio/balloon-bouquets.jpg', alt: 'Floating pastel balloon bouquet with confetti bobo', label: 'Balloon Bouquets' },
-          ].map((image) => (
-            <div key={image.src} className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-blush shadow-soft">
+          {showcaseCards.map((card, index) => (
+            <div key={`${card.label}-${index}`} className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-blush shadow-soft">
               <Image
-                src={image.src}
-                alt={image.alt}
+                src={card.slot.url}
+                alt={card.slot.alt || card.label}
                 fill
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover transition duration-[900ms] group-hover:scale-[1.05]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-chocolate/70 to-transparent" />
-              <p className="absolute bottom-5 left-5 font-serif text-2xl text-white">{image.label}</p>
+              <p className="absolute bottom-5 left-5 font-serif text-2xl text-white">{card.label}</p>
             </div>
           ))}
         </div>

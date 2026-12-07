@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireAdminApi } from '@/lib/auth';
 import { ApiError, assertSameOrigin, errorResponse, json, readJson } from '@/lib/security';
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
       },
       include: { images: true, options: true },
     });
+    revalidatePath('/', 'layout');
     return json({ product }, 201);
   } catch (error) {
     return errorResponse(error);
@@ -118,6 +120,8 @@ export async function PATCH(request: Request) {
         include: { images: true, options: true },
       });
     });
+    revalidatePath('/', 'layout');
+    revalidatePath(`/product/${product.slug}`);
     return json({ product });
   } catch (error) {
     return errorResponse(error);
@@ -138,6 +142,7 @@ export async function DELETE(request: Request) {
       return json({ ok: true, archived: true, message: 'This product has order history, so it was archived instead of deleted.' });
     }
     await prisma.product.delete({ where: { id } });
+    revalidatePath('/', 'layout');
     return json({ ok: true, archived: false });
   } catch (error) {
     return errorResponse(error);

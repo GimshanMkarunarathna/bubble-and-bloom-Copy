@@ -80,15 +80,27 @@ const AUTO_SLIDE_MS = 4800;
 
 export function HeroSlider({
   featuredGift,
+  slideImages,
 }: {
   featuredGift?: { name: string; price: number; slug: string };
+  slideImages?: { url: string; alt: string }[];
 }) {
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const slideCount = SLIDES.length;
+  const slides = SLIDES.map((slide, index) => {
+    const override = slideImages?.[index];
+    if (!override) return slide;
+    return {
+      ...slide,
+      image: override.url,
+      alt: override.alt || slide.alt,
+    };
+  });
+
+  const slideCount = slides.length;
 
   const goTo = useCallback(
     (index: number) => {
@@ -148,7 +160,7 @@ export function HeroSlider({
     >
       {/* Fixed-height edge-to-edge stage to avoid layout shift across slides */}
       <div className="relative h-[580px] w-full sm:h-[650px] lg:h-[740px] xl:h-[780px]">
-        {SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isCurrent = index === active;
           return (
             <div
@@ -160,14 +172,16 @@ export function HeroSlider({
                 isCurrent ? 'z-10 scale-100 opacity-100' : 'pointer-events-none z-0 scale-[1.04] opacity-0',
               )}
             >
-              <Image
-                src={slide.image}
-                alt={slide.alt}
-                fill
-                priority={index === 0}
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              {slide.image && (
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  priority={index === 0}
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              )}
               {/* Editorial dark gradient scrim for crisp WCAG readability on every slide */}
               <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(32,14,8,0.88)_0%,rgba(32,14,8,0.68)_46%,rgba(32,14,8,0.28)_100%)]" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#200e08]/75 via-transparent to-[#200e08]/25" />
@@ -308,7 +322,7 @@ export function HeroSlider({
           </button>
 
           <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
-            {SLIDES.map((slide, index) => {
+            {slides.map((slide, index) => {
               const isCurrent = index === active;
               return (
                 <button

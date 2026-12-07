@@ -355,3 +355,18 @@ model SiteSetting {
   data      Json
   updatedAt DateTime @updatedAt
 }
+
+model MediaAsset {
+  id          String   @id @default(cuid())
+  filename    String
+  mimeType    String
+  size        Int
+  width       Int?
+  height      Int?
+  dataBase64  String   @db.Text
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+

@@ -3,19 +3,34 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { AdminLoginForm } from '@/components/admin/AdminLoginForm';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Studio admin' };
 
 export default async function AdminLoginPage() {
-  const [admin, settings] = await Promise.all([getCurrentAdmin(), getSettings()]);
+  const [admin, settings, websiteImages] = await Promise.all([
+    getCurrentAdmin(),
+    getSettings(),
+    getPublishedWebsiteImages(),
+  ]);
   if (admin) redirect('/admin');
+  const backdrop = websiteImages['other.adminLoginBackdrop'];
 
   return (
     <div className="grid min-h-screen bg-cream lg:grid-cols-[1.1fr_0.9fr]">
-      <div className="relative hidden lg:block">
-        <Image src="/images/black-gifts.jpg" alt="Bubble & Bloom gift boxes" fill priority sizes="55vw" className="object-cover" />
+      <div className="relative hidden bg-ink lg:block">
+        {backdrop?.url && (
+          <Image
+            src={backdrop.url}
+            alt={backdrop.alt || 'Bubble & Bloom gift boxes'}
+            fill
+            priority
+            sizes="55vw"
+            className="object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/20" />
         <div className="absolute inset-0 flex flex-col justify-between p-12 text-white">
           <p className="font-serif text-xl uppercase tracking-[0.18em]">{settings.brandName}</p>

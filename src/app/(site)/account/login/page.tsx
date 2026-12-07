@@ -1,17 +1,28 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { LoginForm } from '@/components/account/LoginForm';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Sign in' };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+  const [{ next }, websiteImages] = await Promise.all([searchParams, getPublishedWebsiteImages()]);
+  const showcase = websiteImages['other.loginShowcase'];
   return (
     <div className="container-site py-12 sm:py-16">
       <div className="grid overflow-hidden border border-line bg-paper lg:grid-cols-2">
         <div className="hidden lg:block">
-          <div className="relative h-full min-h-[560px]">
-            <Image src="/images/story-bouquet.jpg" alt="Bubble & Bloom floral studio" fill sizes="50vw" className="object-cover" />
+          <div className="relative h-full min-h-[560px] bg-chocolate">
+            {showcase?.url && (
+              <Image
+                src={showcase.url}
+                alt={showcase.alt || 'Bubble & Bloom floral studio'}
+                fill
+                sizes="50vw"
+                className="object-cover"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
             <div className="absolute bottom-0 p-10 text-white">
               <p className="text-[8px] uppercase tracking-[0.28em] text-cream/70">The studio</p>

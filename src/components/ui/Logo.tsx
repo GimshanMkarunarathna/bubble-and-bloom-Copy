@@ -49,15 +49,19 @@ export function BrandSeal({
         className,
       )}
     >
-      <Image
-        src={src}
-        alt={alt}
-        width={512}
-        height={512}
-        priority={priority}
-        sizes="120px"
-        className="h-full w-full rounded-full object-contain"
-      />
+      {src ? (
+        <Image
+          src={src}
+          alt={alt}
+          width={512}
+          height={512}
+          priority={priority}
+          sizes="120px"
+          className="h-full w-full rounded-full object-contain"
+        />
+      ) : (
+        <span className="font-serif text-[10px] tracking-[0.08em] text-gold-ink">B&amp;B</span>
+      )}
     </span>
   );
 }
@@ -95,9 +99,10 @@ export function Logo({
   tone = 'dark',
   stacked = false,
 }: LogoProps) {
+  const resolvedLogoSrc = logoUrl === undefined ? EMBLEM : logoUrl;
   const content = (
     <span className={cn('flex min-w-0 items-center gap-2.5 sm:gap-3', stacked && 'flex-col gap-3 text-center')}>
-      <BrandSeal size={size} priority alt="" src={logoUrl || EMBLEM} />
+      <BrandSeal size={size} priority alt="" src={resolvedLogoSrc} />
       <span className={cn('block min-w-0', stacked && 'flex flex-col items-center')}>
         <span
           className={cn(

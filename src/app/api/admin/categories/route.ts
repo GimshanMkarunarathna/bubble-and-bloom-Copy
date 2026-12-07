@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireAdminApi } from '@/lib/auth';
 import { ApiError, assertSameOrigin, errorResponse, json, readJson } from '@/lib/security';
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
         isActive: input.isActive,
       },
     });
+    revalidatePath('/', 'layout');
     return json({ category }, 201);
   } catch (error) {
     return errorResponse(error);
@@ -58,6 +60,7 @@ export async function PATCH(request: Request) {
         isActive: input.isActive,
       },
     });
+    revalidatePath('/', 'layout');
     return json({ category });
   } catch (error) {
     return errorResponse(error);
@@ -77,6 +80,7 @@ export async function DELETE(request: Request) {
       throw new ApiError(409, 'This collection still contains products. Move or archive them before deleting it.');
     }
     await prisma.category.delete({ where: { id } });
+    revalidatePath('/', 'layout');
     return json({ ok: true });
   } catch (error) {
     return errorResponse(error);

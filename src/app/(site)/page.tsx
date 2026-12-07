@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getSettings } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { formatLKR } from '@/lib/money';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { ProductCard } from '@/components/ui/ProductCard';
@@ -111,8 +112,9 @@ const GALLERY_POSTS = [
 ];
 
 export default async function HomePage() {
-  const [settings, categories, allProducts] = await Promise.all([
+  const [settings, websiteImages, categories, allProducts] = await Promise.all([
     getSettings(),
+    getPublishedWebsiteImages(),
     prisma.category.findMany({
       where: { isActive: true, products: { some: { isActive: true } } },
       orderBy: { sortOrder: 'asc' },
@@ -127,6 +129,30 @@ export default async function HomePage() {
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
     }),
   ]);
+
+  const heroSlideImages = [
+    websiteImages['home.heroSlide1'],
+    websiteImages['home.heroSlide2'],
+    websiteImages['home.heroSlide3'],
+    websiteImages['home.heroSlide4'],
+    websiteImages['home.heroSlide5'],
+  ];
+  const balloonSpotlight = websiteImages['home.balloonSpotlight'];
+  const personalizedShowcase = websiteImages['home.personalizedShowcase'];
+  const promoBanner = websiteImages['promotions.homeBanner'];
+  const testimonialAvatars = [
+    websiteImages['home.testimonialAvatar1'],
+    websiteImages['home.testimonialAvatar2'],
+    websiteImages['home.testimonialAvatar3'],
+  ];
+  const galleryPosts = GALLERY_POSTS.map((post, idx) => {
+    const slot = websiteImages[`gallery.post${idx + 1}`];
+    return {
+      ...post,
+      src: slot ? slot.url : post.src,
+      alt: slot?.alt || post.alt,
+    };
+  }).filter((post) => Boolean(post.src));
 
   const bestSellers = allProducts.filter((p) => p.isFeatured).slice(0, 8);
   const balloonProducts = allProducts
@@ -156,6 +182,7 @@ export default async function HomePage() {
           price: heroFeature.price,
           slug: heroFeature.slug,
         }}
+        slideImages={heroSlideImages}
       />
 
       {/* 3. Featured Gift Collections (8 Categories) */}
@@ -244,13 +271,15 @@ export default async function HomePage() {
             <Reveal>
               <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white/60 p-3 shadow-lift">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-blush">
-                  <Image
-                    src="/images/studio/balloon-bouquets.jpg"
-                    alt="Sculptural pastel balloon bouquet with confetti bobo orb"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 45vw"
-                    className="object-cover"
-                  />
+                  {balloonSpotlight?.url && (
+                    <Image
+                      src={balloonSpotlight.url}
+                      alt={balloonSpotlight.alt || 'Sculptural pastel balloon bouquet with confetti bobo orb'}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 45vw"
+                      className="object-cover"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-chocolate/55 via-transparent to-transparent" />
                   <div className="glass-panel absolute bottom-4 left-4 right-4 rounded-2xl p-4 sm:p-5">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-rose-ink">
@@ -342,13 +371,15 @@ export default async function HomePage() {
             <Reveal>
               <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white/70 p-3 shadow-lift">
                 <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-blush">
-                  <Image
-                    src="/images/studio/personalized-gifts.jpg"
-                    alt="Monogrammed keepsake gift box with velvet ribbon and wax-sealed letter"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 48vw"
-                    className="object-cover"
-                  />
+                  {personalizedShowcase?.url && (
+                    <Image
+                      src={personalizedShowcase.url}
+                      alt={personalizedShowcase.alt || 'Monogrammed keepsake gift box with velvet ribbon and wax-sealed letter'}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 48vw"
+                      className="object-cover"
+                    />
+                  )}
                 </div>
               </div>
             </Reveal>
@@ -393,13 +424,15 @@ export default async function HomePage() {
       <section className="container-site py-10 sm:py-16">
         <div className="relative overflow-hidden rounded-[2rem] bg-chocolate text-cream shadow-lift">
           <div className="absolute inset-0 opacity-40">
-            <Image
-              src="/images/studio/premium-gift-boxes.jpg"
-              alt="Curated Bubble & Bloom luxury gift hamper"
-              fill
-              sizes="100vw"
-              className="object-cover"
-            />
+            {promoBanner?.url && (
+              <Image
+                src={promoBanner.url}
+                alt={promoBanner.alt || 'Curated Bubble & Bloom luxury gift hamper'}
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            )}
           </div>
           <div className="absolute inset-0 bg-gradient-to-r from-chocolate via-chocolate/90 to-chocolate/45" />
 
@@ -459,9 +492,21 @@ export default async function HomePage() {
                     “{entry.quote}”
                   </blockquote>
                   <div className="mt-6 flex items-center gap-3.5 border-t border-line pt-4">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold/60 bg-ivory font-serif text-sm font-medium text-gold-ink">
-                      {entry.initials}
-                    </span>
+                    {testimonialAvatars[index]?.url ? (
+                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-gold/60 bg-ivory">
+                        <Image
+                          src={testimonialAvatars[index].url}
+                          alt={testimonialAvatars[index].alt || entry.name}
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
+                      </span>
+                    ) : (
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold/60 bg-ivory font-serif text-sm font-medium text-gold-ink">
+                        {entry.initials}
+                      </span>
+                    )}
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">{entry.name}</p>
                       <p className="mt-0.5 text-xs text-muted">{entry.occasion}</p>
@@ -494,8 +539,8 @@ export default async function HomePage() {
           />
 
           <div className="mt-10 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-            {GALLERY_POSTS.map((post, index) => (
-              <Reveal key={post.src} delay={index * 50}>
+            {galleryPosts.map((post, index) => (
+              <Reveal key={`${post.label}-${index}`} delay={index * 50}>
                 <Link
                   href={post.href}
                   className="group relative block aspect-square overflow-hidden rounded-2xl border border-white/80 bg-blush shadow-soft"

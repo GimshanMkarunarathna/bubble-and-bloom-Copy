@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Check, HeartHandshake, Package, RefreshCcw, Truck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { getSettings } from '@/lib/settings';
+import { getPublishedWebsiteImages } from '@/lib/website-images';
 import { formatLKR } from '@/lib/money';
 import { getCompareAtPrice, getDiscountPercent } from '@/lib/catalog-meta';
 import { ProductGallery } from '@/components/shop/ProductGallery';
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [product, settings] = await Promise.all([
+  const [product, settings, websiteImages] = await Promise.all([
     prisma.product.findUnique({
       where: { slug },
       include: {
@@ -36,9 +37,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       },
     }),
     getSettings(),
+    getPublishedWebsiteImages(),
   ]);
 
   if (!product || !product.isActive) notFound();
+  const studioNoteImage = websiteImages['product.studioNoteImage'];
 
   const related = await prisma.product.findMany({
     where: { isActive: true, categoryId: product.categoryId, id: { not: product.id } },
@@ -189,9 +192,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   checkout and we will write it beautifully for you.
                 </p>
               </div>
-              <div className="relative hidden h-32 w-48 overflow-hidden bg-paper md:block">
-                <Image src="/images/pink-gift.jpg" alt="A hand-wrapped Bubble & Bloom gift" fill sizes="192px" className="object-cover" />
-              </div>
+              {studioNoteImage?.url && (
+                <div className="relative hidden h-32 w-48 overflow-hidden bg-paper md:block">
+                  <Image
+                    src={studioNoteImage.url}
+                    alt={studioNoteImage.alt || 'A hand-wrapped Bubble & Bloom gift'}
+                    fill
+                    sizes="192px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
