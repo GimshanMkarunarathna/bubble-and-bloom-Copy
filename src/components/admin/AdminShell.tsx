@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
   Bell,
@@ -52,9 +52,9 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
 
   useEffect(() => {
     setOpen(false);
@@ -62,9 +62,18 @@ export function AdminShell({
 
   async function signOut() {
     setSigningOut(true);
-    await fetch('/api/admin/logout', { method: 'POST' });
-    router.push('/admin/login');
-    router.refresh();
+    setSignOutError('');
+    try {
+      const response = await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) throw new Error('Could not sign out. Please refresh and try again.');
+      window.location.assign('/admin/login');
+    } catch (error) {
+      setSigningOut(false);
+      setSignOutError(error instanceof Error ? error.message : 'Could not sign out.');
+    }
   }
 
   const nav = (
@@ -126,6 +135,7 @@ export function AdminShell({
             <button type="button" onClick={signOut} disabled={signingOut} className="flex items-center gap-2 px-1 py-1.5 text-left text-[9px] uppercase tracking-label text-cream/40 hover:text-rose">
               <LogOut className="h-3 w-3" /> {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
+            {signOutError && <p className="px-1 text-[9px] leading-relaxed text-rose">{signOutError}</p>}
           </div>
         </div>
       </aside>

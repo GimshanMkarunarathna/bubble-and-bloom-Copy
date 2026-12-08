@@ -38,8 +38,9 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 ### Security
 - bcrypt password hashing (cost 12).
 - Database-backed sessions with SHA-256 hashed tokens.
-- Separate `bb_session` (customer) and `bb_admin` (admin) cookies; HttpOnly, SameSite=Lax, Secure automatically when `NEXT_PUBLIC_SITE_URL` is `https://`.
-- Role checks on every admin page and admin API route.
+- Separate `bb_session` (customer) and `bb_admin` (admin) cookies; HttpOnly, SameSite=Lax, Secure automatically on HTTPS/Vercel (override with `COOKIE_SECURE`).
+- Role checks on every admin page and admin API route, plus a middleware cookie gate for `/admin/*`.
+- Authentication always uses PostgreSQL. The in-memory demo store is disabled unless `BB_ALLOW_MOCK=1` is explicitly set in development; it is never used in production.
 - Same-origin checks on cookie-authenticated mutations.
 - Zod validation on every write endpoint.
 - Login throttling (in-memory) for customer and admin sign-in.
@@ -83,7 +84,7 @@ createdb bubble_bloom
 Apply the schema. For a fresh database use the included migration:
 
 ```bash
-npx prisma migrate deploy
+npm run db:migrate
 ```
 
 For quick local iteration you can instead run:
@@ -91,6 +92,14 @@ For quick local iteration you can instead run:
 ```bash
 npm run db:push
 ```
+
+> If the database was created earlier with `db push` and has no migration
+> history, baseline the initial migration once, then deploy the rest:
+>
+> ```bash
+> npx prisma migrate resolve --applied 20261207000000_init
+> npm run db:migrate
+> ```
 
 Seed the catalogue, settings, demo orders, invoices and users:
 
@@ -106,9 +115,18 @@ Start the app:
 npm run dev
 ```
 
-Open <http://localhost:3000>. Admin is at <http://localhost:3000/admin>.
+Open <http://localhost:3000>. Admin is at <http://localhost:3000/admin/login>.
 
-If port 3000 is already in use, run with another port (for example `PORT=3100 npm run dev`) and update `NEXT_PUBLIC_SITE_URL` to match.
+If port 3000 is already in use, run with another port and update
+`NEXT_PUBLIC_SITE_URL` to match:
+
+```bash
+PORT=3100 npm run dev
+```
+
+The `dev` and `start` scripts read `PORT`; you can also put `PORT=3100` in
+`.env`. Always use the same origin in `NEXT_PUBLIC_SITE_URL` as the URL you
+open in the browser.
 
 Production:
 
@@ -125,6 +143,17 @@ npm start
 | Customer | `amara@example.com` | `Customer@123` |
 
 Change these before deploying. The admin password is read from `ADMIN_PASSWORD` when seeding.
+
+If the admin account already exists but you are unsure which password hash is
+stored, update it in place without deleting any users:
+
+```bash
+npm run admin:sync
+```
+
+This command reads `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the environment and
+only updates that account (it refuses to change a customer account into an
+admin). It never prints the password or hash.
 
 ### Smoke test
 
@@ -147,6 +176,9 @@ The script covers storefront pages, admin auth, product/category/customer/invoic
 | `ADMIN_EMAIL` | Seed only | Email for the seeded admin. |
 | `ADMIN_PASSWORD` | Seed only | Password for the seeded admin. |
 | `SEED_CUSTOMER_PASSWORD` | Seed only | Password for the demo customer. |
+| `PORT` | No | Port for `npm run dev` / `npm start` (defaults to 3000). |
+| `COOKIE_SECURE` | No | `true`/`false` override for Secure session cookies. |
+| `BB_ALLOW_MOCK` | No | `1` enables the in-memory demo store in development only. Never set in production. |
 
 ---
 

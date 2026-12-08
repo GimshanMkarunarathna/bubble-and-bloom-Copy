@@ -10,11 +10,17 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Studio admin' };
 
 export default async function AdminLoginPage() {
-  const [admin, settings, websiteImages] = await Promise.all([
-    getCurrentAdmin(),
-    getSettings(),
-    getPublishedWebsiteImages(),
-  ]);
+  let admin: Awaited<ReturnType<typeof getCurrentAdmin>> = null;
+  let initialError = '';
+  try {
+    admin = await getCurrentAdmin();
+  } catch (error) {
+    console.error('[admin-login] Could not read the admin session:', error);
+    initialError =
+      'The studio database is unavailable, so sign-in cannot start a persistent session. Please contact the site owner.';
+  }
+
+  const [settings, websiteImages] = await Promise.all([getSettings(), getPublishedWebsiteImages()]);
   if (admin) redirect('/admin');
   const backdrop = websiteImages['other.adminLoginBackdrop'];
 
@@ -56,7 +62,7 @@ export default async function AdminLoginPage() {
           <h2 className="display text-4xl">Welcome back.</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">Sign in to manage the studio.</p>
           <div className="mt-8">
-            <AdminLoginForm />
+            <AdminLoginForm initialError={initialError} />
           </div>
           <p className="mt-8 border-t border-line pt-5 text-[10px] leading-relaxed text-muted">
             Admin credentials are configured through environment variables and seeded with the database.

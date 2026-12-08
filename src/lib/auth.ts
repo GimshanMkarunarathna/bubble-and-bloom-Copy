@@ -16,8 +16,18 @@ const SCOPE_TTL: Record<SessionScope, number> = {
   ADMIN: 1000 * 60 * 60 * 8,
 };
 
-// Secure cookies are enabled automatically once the public site URL is HTTPS.
-const SECURE_COOKIES = (process.env.NEXT_PUBLIC_SITE_URL || '').startsWith('https://');
+/**
+ * Cookie security is evaluated at request time (not module load) so preview and
+ * production deployments can differ. On Vercel every deployment is HTTPS.
+ * COOKIE_SECURE can override this for unusual local proxy setups.
+ */
+function useSecureCookies(): boolean {
+  const override = process.env.COOKIE_SECURE;
+  if (override === 'true') return true;
+  if (override === 'false') return false;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '';
+  return siteUrl.startsWith('https://') || process.env.VERCEL === '1';
+}
 
 export type SessionUser = {
   id: string;
@@ -52,7 +62,7 @@ export async function createSession(userId: string, scope: SessionScope, remembe
   store.set(COOKIE_NAME[scope], token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: SECURE_COOKIES,
+    secure: useSecureCookies(),
     path: '/',
     expires: expiresAt,
   });

@@ -290,6 +290,32 @@ export function WebsiteImageManager({ initialData }: { initialData: WebsiteImage
     title: string;
     onSelect: (asset: MediaAssetRow) => void;
   } | null>(null);
+  const [deletingAssetId, setDeletingAssetId] = useState<string | null>(null);
+
+  async function handleDeleteAsset(asset: MediaAssetRow) {
+    if (!window.confirm(`Delete "${asset.filename}" from the media library? This cannot be undone.`)) {
+      return;
+    }
+    setDeletingAssetId(asset.id);
+    setBannerMsg(null);
+    try {
+      const res = await fetch(`/api/admin/media/${asset.id}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Could not delete this image.');
+      setData((prev) => ({
+        ...prev,
+        mediaLibrary: prev.mediaLibrary.filter((item) => item.id !== asset.id),
+      }));
+      showSuccess(`Deleted "${asset.filename}" from the media library.`);
+    } catch (error) {
+      showError(error instanceof Error ? error.message : 'Could not delete this image.');
+    } finally {
+      setDeletingAssetId(null);
+    }
+  }
 
   function syncFromPayload(next: WebsiteImageManagerPayload, preserveUntouched = false) {
     setData(next);
@@ -1388,29 +1414,46 @@ export function WebsiteImageManager({ initialData }: { initialData: WebsiteImage
               ) : (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
                   {data.mediaLibrary.map((asset) => (
-                    <button
+                    <div
                       key={asset.id}
-                      type="button"
-                      onClick={() => {
-                        libraryPicker.onSelect(asset);
-                        setLibraryPicker(null);
-                      }}
-                      className="group flex flex-col border border-line bg-cream/40 p-2 text-left transition hover:border-gold"
+                      className="group flex flex-col border border-line bg-cream/40 p-2 transition hover:border-gold"
                     >
-                      <div className="aspect-square w-full overflow-hidden bg-blush">
-                        <img
-                          src={asset.url}
-                          alt={asset.filename}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <span className="mt-2 block w-full truncate text-xs font-medium text-ink">
-                        {asset.filename}
-                      </span>
-                      <span className="block text-[10px] tabular-nums text-muted">
-                        {formatDims(asset.width, asset.height)} · {formatBytes(asset.size)}
-                      </span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          libraryPicker.onSelect(asset);
+                          setLibraryPicker(null);
+                        }}
+                        className="flex flex-col text-left"
+                      >
+                        <div className="aspect-square w-full overflow-hidden bg-blush">
+                          <img
+                            src={asset.url}
+                            alt={asset.filename}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        <span className="mt-2 block w-full truncate text-xs font-medium text-ink">
+                          {asset.filename}
+                        </span>
+                        <span className="block text-[10px] tabular-nums text-muted">
+                          {formatDims(asset.width, asset.height)} · {formatBytes(asset.size)}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingAssetId === asset.id}
+                        onClick={() => handleDeleteAsset(asset)}
+                        className="mt-2 inline-flex items-center justify-center gap-1 border border-line bg-paper px-2 py-1 text-[9px] uppercase tracking-label text-muted transition hover:border-rose-ink hover:text-rose-ink disabled:opacity-60"
+                      >
+                        {deletingAssetId === asset.id ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
+                        Delete
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}

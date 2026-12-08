@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
   serverExternalPackages: ['bcryptjs'],
   images: {
     formats: ['image/avif', 'image/webp'],

@@ -1,15 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2, LockKeyhole } from 'lucide-react';
 
-export function AdminLoginForm() {
-  const router = useRouter();
+export function AdminLoginForm({ initialError = '' }: { initialError?: string }) {
   const [form, setForm] = useState({ email: '', password: '' });
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -18,16 +16,23 @@ export function AdminLoginForm() {
     try {
       const response = await fetch('/api/admin/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ email: form.email.trim(), password: form.password }),
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Could not sign in.');
-      router.push('/admin');
-      router.refresh();
+
+      // Hard navigation guarantees the new HttpOnly session cookie is sent with the
+      // dashboard request instead of serving a cached logged-out RSC payload.
+      const requested = new URLSearchParams(window.location.search).get('next');
+      const target =
+        requested && requested.startsWith('/admin') && !requested.startsWith('//')
+          ? requested
+          : '/admin';
+      window.location.assign(target);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not sign in.');
-    } finally {
       setLoading(false);
     }
   }
@@ -66,7 +71,7 @@ export function AdminLoginForm() {
         </div>
       </div>
       <button type="submit" disabled={loading} className="btn btn-primary w-full">
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><LockKeyhole className="h-3.5 w-3.5" /> Enter the studio</>}
+        {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Signing in…</> : <><LockKeyhole className="h-3.5 w-3.5" /> Enter the studio</>}
       </button>
       <p className="pt-2 text-center text-[10px] leading-relaxed text-muted">
         This is a secure, staff-only area. Sessions expire after 8 hours.

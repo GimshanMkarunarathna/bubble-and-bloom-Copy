@@ -236,19 +236,34 @@ export async function getWebsiteImageManagerData() {
         category: { select: { id: true, name: true, slug: true } },
       },
     }),
-    prisma.mediaAsset.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      select: {
-        id: true,
-        filename: true,
-        mimeType: true,
-        size: true,
-        width: true,
-        height: true,
-        createdAt: true,
-      },
-    }),
+    prisma.mediaAsset
+      .findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+        select: {
+          id: true,
+          filename: true,
+          mimeType: true,
+          size: true,
+          width: true,
+          height: true,
+          createdAt: true,
+        },
+      })
+      .catch((error) => {
+        // Keep the rest of the manager usable if the media migration has not been
+        // applied yet; uploads will still surface the schema error clearly.
+        console.warn('[website-images] Media library unavailable:', error);
+        return [] as Array<{
+          id: string;
+          filename: string;
+          mimeType: string;
+          size: number;
+          width: number | null;
+          height: number | null;
+          createdAt: Date;
+        }>;
+      }),
   ]);
 
   const mediaMap = new Map<string, ImageMetadataInfo>(

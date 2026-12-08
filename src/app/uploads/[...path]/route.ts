@@ -39,6 +39,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
       'Content-Length': String(info.size),
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
+      // Uploads are never HTML documents. This neutralises scripts if a legacy
+      // SVG is opened directly while still allowing normal image rendering.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     },
   });
 }

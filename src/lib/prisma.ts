@@ -1088,85 +1088,68 @@ function getMockPrisma(): PrismaClient {
   return globalForPrisma.__bbMockPrisma;
 }
 
-function isDbConnectionError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const e = err as { name?: string; code?: string; message?: string };
-  if (e.name === 'PrismaClientInitializationError') return true;
-  if (e.code && ['P1001', 'P1002', 'P1003', 'P1010', 'P1013', 'P1017'].includes(e.code)) return true;
-  const msg = String(e.message ?? '');
-  return (
-    msg.includes('Environment variable not found: DATABASE_URL') ||
-    msg.includes("Can't reach database server") ||
-    msg.includes('Connection refused')
-  );
+/**
+ * The in-memory demo store is an explicit local-only convenience. It must never be used
+ * implicitly for authentication: sessions live in process memory, so a serverless
+ * deployment (or a process restart) would accept a login and then lose the session.
+ */
+function mockAllowed(): boolean {
+  return process.env.BB_ALLOW_MOCK === '1' && process.env.NODE_ENV !== 'production';
+}
+
+const DATABASE_REQUIRED_MESSAGE =
+  'Database is not configured. Set DATABASE_URL to a reachable PostgreSQL database. ' +
+  'Admin authentication requires persistent database sessions.';
+
+function createUnavailablePrisma(): PrismaClient {
+  const fail = () => {
+    throw new Error(DATABASE_REQUIRED_MESSAGE);
+  };
+  const delegate = new Proxy(fail, {
+    get(_target, prop) {
+      if (prop === 'then') return undefined;
+      return fail;
+    },
+    apply() {
+      fail();
+    },
+  });
+  return new Proxy({} as PrismaClient, {
+    get(_target, prop) {
+      if (prop === 'then') return undefined;
+      if (prop === '$connect' || prop === '$disconnect' || prop === '$on') {
+        return async () => undefined;
+      }
+      if (prop === '$transaction') return fail;
+      return delegate;
+    },
+  });
 }
 
 function initPrisma(): PrismaClient {
   if (!process.env.DATABASE_URL) {
-    console.warn('[AI Studio] DATABASE_URL not set — using seeded in-memory mock');
-    globalForPrisma.__bbUseMock = true;
-    return getMockPrisma();
+    if (mockAllowed()) {
+      console.warn('[db] BB_ALLOW_MOCK=1 (development only) — using the in-memory demo store.');
+      globalForPrisma.__bbUseMock = true;
+      return getMockPrisma();
+    }
+    console.error(`[db] ${DATABASE_REQUIRED_MESSAGE}`);
+    return createUnavailablePrisma();
   }
 
-  let realClient: PrismaClient;
   try {
-    realClient = new PrismaClient({
-      log: process.env.NODE_ENV === 'development' ? ['warn'] : ['error'],
+    return new PrismaClient({
+      log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
     });
-  } catch {
-    console.warn('[AI Studio] Database not connected — using seeded in-memory mock');
-    globalForPrisma.__bbUseMock = true;
-    return getMockPrisma();
+  } catch (error) {
+    if (mockAllowed()) {
+      console.warn('[db] Prisma failed to initialise (development mock enabled) — using the in-memory demo store.');
+      globalForPrisma.__bbUseMock = true;
+      return getMockPrisma();
+    }
+    console.error('[db] Prisma Client failed to initialise.', error instanceof Error ? error.message : error);
+    return createUnavailablePrisma();
   }
-
-  // Wrap real PrismaClient so query-time connection/init errors also fall back to the seeded mock.
-  return new Proxy(realClient, {
-    get(target, prop, receiver) {
-      if (globalForPrisma.__bbUseMock) {
-        return Reflect.get(getMockPrisma(), prop, receiver);
-      }
-      const value = Reflect.get(target, prop, receiver);
-      if (prop === '$transaction' && typeof value === 'function') {
-        return async (...args: unknown[]) => {
-          try {
-            return await (value as (...a: unknown[]) => Promise<unknown>).apply(target, args);
-          } catch (err) {
-            if (isDbConnectionError(err)) {
-              console.warn('[AI Studio] Database unavailable during transaction — switching to seeded in-memory mock');
-              globalForPrisma.__bbUseMock = true;
-              const mockTx = (getMockPrisma() as any).$transaction;
-              return mockTx(...args);
-            }
-            throw err;
-          }
-        };
-      }
-      if (value && typeof value === 'object' && typeof prop === 'string' && !prop.startsWith('$')) {
-        return new Proxy(value, {
-          get(delegateTarget, method) {
-            const fn = Reflect.get(delegateTarget, method);
-            if (typeof fn !== 'function') return fn;
-            return async (...args: unknown[]) => {
-              if (globalForPrisma.__bbUseMock) {
-                return (getMockPrisma() as any)[prop][method](...args);
-              }
-              try {
-                return await fn.apply(delegateTarget, args);
-              } catch (err) {
-                if (isDbConnectionError(err)) {
-                  console.warn('[AI Studio] Database unavailable — switching to seeded in-memory mock');
-                  globalForPrisma.__bbUseMock = true;
-                  return (getMockPrisma() as any)[prop][method](...args);
-                }
-                throw err;
-              }
-            };
-          },
-        });
-      }
-      return value;
-    },
-  });
 }
 
 export const prisma = globalForPrisma.prisma ?? initPrisma();
