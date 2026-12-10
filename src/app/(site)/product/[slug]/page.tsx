@@ -71,32 +71,33 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div>
-      <div className="border-b border-line bg-[linear-gradient(180deg,#fff8f0_0%,#fdf1e5_100%)]">
-        <div className="container-site flex items-center gap-2 py-4 text-[9px] uppercase tracking-label text-muted">
-          <Link href="/" className="hover:text-rose-ink">Home</Link>
+      <div className="border-b border-line bg-[linear-gradient(180deg,#FFF9F1_0%,#F3DFDC_100%)]">
+        <div className="container-site flex items-center gap-2 py-4 text-[10px] font-medium uppercase tracking-label text-muted">
+          <Link href="/" className="hover:text-burgundy">Home</Link>
           <span className="text-gold">/</span>
-          <Link href="/shop" className="hover:text-rose-ink">Shop</Link>
+          <Link href="/shop" className="hover:text-burgundy">Shop</Link>
           <span className="hidden text-gold sm:inline">/</span>
-          <Link href={`/shop?category=${product.category.slug}`} className="hidden hover:text-rose-ink sm:inline">{product.category.name}</Link>
+          <Link href={`/shop?category=${product.category.slug}`} className="hidden hover:text-burgundy sm:inline">{product.category.name}</Link>
           <span className="text-gold">/</span>
           <span className="truncate text-ink">{product.name}</span>
         </div>
       </div>
 
-      <section className="container-site py-10 sm:py-14">
+      <section className="container-site py-10 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <ProductGallery images={product.images} name={product.name} />
 
-          <div className="lg:sticky lg:top-32 lg:self-start">
+          <div className="lg:sticky lg:top-28 lg:self-start">
             <p className="eyebrow mb-4">{product.category.name}</p>
-            <h1 className="display text-[clamp(2.3rem,4.8vw,3.9rem)]">{product.name}</h1>
+            <h1 className="display text-[clamp(2.3rem,4.6vw,3.85rem)] text-ink">{product.name}</h1>
+
             <div className="mt-4 flex flex-wrap items-center gap-3.5">
-              <p className="font-serif text-2xl font-medium tabular-nums sm:text-3xl">{formatLKR(product.price)}</p>
+              <p className="font-serif text-2xl font-medium tabular-nums text-burgundy sm:text-3xl">{formatLKR(product.price)}</p>
               {compareAt && (
                 <p className="text-base tabular-nums text-muted line-through">{formatLKR(compareAt)}</p>
               )}
               {discountPct && product.stock > 0 && (
-                <span className="rounded-full bg-rose-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
+                <span className="bg-burgundy px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream">
                   Save {discountPct}%
                 </span>
               )}
@@ -105,11 +106,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <Check className="h-3.5 w-3.5" /> Ready in studio
                 </span>
               ) : (
-                <span className="text-xs font-medium text-rose-ink">Sold out</span>
+                <span className="text-xs font-medium text-burgundy">Sold out</span>
               )}
-              {product.isNewArrival && !discountPct && <span className="badge">New arrival</span>}
+              {product.isNewArrival && !discountPct && (
+                <span className="bg-gold px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-chocolate">
+                  New Arrival
+                </span>
+              )}
             </div>
-            <p className="mt-5 text-[15px] leading-[1.85] text-muted">{product.shortDescription}</p>
+
+            {product.shortDescription && (
+              <p className="mt-5 text-[15px] leading-[1.85] text-muted">{product.shortDescription}</p>
+            )}
 
             <ProductPurchase
               product={{
@@ -121,6 +129,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               }}
               options={product.options}
               image={product.images[0]?.url || ''}
+              categoryName={product.category.name}
             />
 
             <div className="mt-7 grid grid-cols-2 gap-3 border-y border-line py-5">
@@ -128,10 +137,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 { icon: Truck, label: 'Island-wide delivery' },
                 { icon: Package, label: 'Signature gift wrapping' },
                 { icon: HeartHandshake, label: 'Personalisation included' },
-                { icon: RefreshCcw, label: 'Studio support, always' },
+                { icon: RefreshCcw, label: 'Colombo studio care' },
               ].map((item) => (
-                <div key={item.label} className="flex items-center gap-2.5 text-[11px] text-ink-soft">
-                  <item.icon className="h-4 w-4 text-gold" strokeWidth={1.3} />
+                <div key={item.label} className="flex items-center gap-2.5 text-xs text-ink-soft">
+                  <item.icon className="h-4 w-4 text-gold-ink" strokeWidth={1.5} />
                   {item.label}
                 </div>
               ))}
@@ -139,31 +148,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             <div className="mt-5 divide-y divide-line border-y border-line">
               <details className="group py-4" open>
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[10px] font-medium uppercase tracking-label">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-label text-ink">
                   The details
-                  <span className="text-lg font-light leading-none text-gold transition group-open:rotate-45">+</span>
+                  <span className="text-lg font-light leading-none text-burgundy transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 whitespace-pre-line text-[13px] leading-[1.85] text-muted">{product.description}</p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-[1.85] text-muted">{product.description}</p>
               </details>
               <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[10px] font-medium uppercase tracking-label">
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-label text-ink">
                   Delivery &amp; collection
-                  <span className="text-lg font-light leading-none text-gold transition group-open:rotate-45">+</span>
+                  <span className="text-lg font-light leading-none text-burgundy transition group-open:rotate-45">+</span>
                 </summary>
-                <div className="mt-3 space-y-2 text-[13px] leading-relaxed text-muted">
+                <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
                   <p>We deliver across Sri Lanka. Colombo delivery is typically within 1–2 working days; outstation delivery within 2–4 working days.</p>
                   <p>Complimentary delivery on orders over {formatLKR(settings.freeDeliveryThreshold)}. Otherwise delivery is {formatLKR(settings.deliveryFee)}.</p>
-                  <p>For same-day or scheduled delivery, please WhatsApp the studio on {settings.contactPhone}.</p>
+                  <p>For same-day or scheduled delivery, WhatsApp our studio on {settings.contactPhone}.</p>
                 </div>
               </details>
               <details className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[10px] font-medium uppercase tracking-label">
-                  Care & notes
-                  <span className="text-gold transition group-open:rotate-45">+</span>
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-label text-ink">
+                  Care &amp; notes
+                  <span className="text-lg font-light leading-none text-burgundy transition group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-3 text-[13px] leading-relaxed text-muted">
-                  Our artificial blooms and keepsakes are designed to last. Keep them away from direct sunlight and
-                  humidity. Balloon installations are best displayed indoors and away from sharp edges.
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Our artificial blooms and keepsakes are designed to last. Keep them away from direct sunlight and humidity. Balloon installations are best displayed indoors and away from sharp edges.
                 </p>
               </details>
             </div>
@@ -172,7 +180,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(`Hello ${settings.brandName}, I would love to ask about ${product.name}.`)}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 text-[10px] uppercase tracking-label text-rose-ink"
+              className="link-underline mt-6 inline-flex"
             >
               Ask the studio about this gift →
             </a>
@@ -182,23 +190,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <section className="border-t border-line bg-paper py-16 sm:py-20">
         <div className="container-site">
-          <div className="relative overflow-hidden bg-blush/50 px-6 py-10 sm:px-10">
-            <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+          <div className="relative overflow-hidden rounded-3xl border border-gold/30 bg-blush/55 px-7 py-10 sm:px-12">
+            <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
               <div>
-                <p className="eyebrow mb-3">The studio note</p>
-                <h2 className="font-serif text-[clamp(1.7rem,3vw,2.4rem)]">Every gift leaves us wrapped by hand.</h2>
+                <p className="eyebrow mb-3">The Studio Note</p>
+                <h2 className="font-serif text-[clamp(1.75rem,3vw,2.5rem)] text-ink">
+                  Every gift leaves our table wrapped by hand.
+                </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                  Your order is finished with tissue, ribbon and a handwritten card. Add a personal message at
-                  checkout and we will write it beautifully for you.
+                  Your order is finished with layered tissue, satin ribbon, and a handwritten card. Add your personal message at checkout and our calligrapher will inscribe it cleanly.
                 </p>
               </div>
               {studioNoteImage?.url && (
-                <div className="relative hidden h-32 w-48 overflow-hidden bg-paper md:block">
+                <div className="relative hidden h-36 w-56 overflow-hidden rounded-2xl border border-gold/35 bg-paper shadow-soft md:block">
                   <Image
                     src={studioNoteImage.url}
                     alt={studioNoteImage.alt || 'A hand-wrapped Bubble & Bloom gift'}
                     fill
-                    sizes="192px"
+                    sizes="224px"
                     className="object-cover"
                   />
                 </div>
@@ -211,11 +220,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {suggestions.length > 0 && (
         <section className="container-site py-16 sm:py-20">
           <SectionHeading
-            eyebrow="You may also love"
-            title="Beautifully paired"
+            eyebrow="You May Also Love"
+            title="Beautifully Paired"
             action={<Link href="/shop" className="link-underline">View all gifts</Link>}
           />
-          <div className="mt-9 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">
             {suggestions.map((entry) => (
               <ProductCard key={entry.id} product={entry} />
             ))}

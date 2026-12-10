@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, RotateCcw, Star } from 'lucide-react';
+import { HeroCurtainReveal } from '@/components/site/HeroCurtainReveal';
 import { formatLKR } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
@@ -23,54 +24,54 @@ const SLIDES: HeroSlide[] = [
     id: 'joyful-gifting',
     image: '/images/studio/hero-gift-balloon.jpg',
     alt: 'Sculptural pastel balloon bouquet paired with ribbon-wrapped luxury gift boxes and peonies',
-    eyebrow: 'Colombo’s Luxury Gift & Balloon Studio',
+    eyebrow: 'Scene I · Colombo Luxury Gifting Atelier',
     headline: 'Unforgettable Gifts, Styled with Joy.',
     subtitle:
-      'Floating balloon bouquets, velvet-ribbon gift hampers, personalised keepsakes, and fresh rose combos delivered across Sri Lanka.',
+      'Thoughtfully curated balloons, blooms and beautiful gifts that turn every moment into a memory.',
     primaryCta: { label: 'Shop Now', href: '/shop' },
-    secondaryCta: { label: 'Explore Collection', href: '/#collections' },
+    secondaryCta: { label: 'Explore Collections', href: '/#collections' },
   },
   {
     id: 'birthday-special',
     image: '/images/studio/surprise-gifting.jpg',
     alt: 'Curated birthday gift boxes surrounded by pastel macarons, ribbon, and blooms',
-    eyebrow: 'Birthday Celebration Edit',
-    headline: 'Make Every Birthday Extra Special.',
+    eyebrow: 'Scene II · Birthday Celebration Edit',
+    headline: 'Wrapped by hand, ribbon by ribbon.',
     subtitle:
-      'Joyful birthday bundles pairing pastel balloons, artisan treats, scented candles, and handwritten notes.',
-    primaryCta: { label: 'Shop Birthday Gifts', href: '/shop?category=birthday-gifts' },
-    secondaryCta: { label: 'Explore Collection', href: '/#collections' },
+      'Joyful birthday hampers pairing pastel helium balloons, artisan treats, scented soy candles, and wax-sealed notes.',
+    primaryCta: { label: 'Shop Birthdays', href: '/shop?category=birthday-gifts' },
+    secondaryCta: { label: 'Explore Collections', href: '/#collections' },
   },
   {
     id: 'surprise-love',
     image: '/images/studio/flower-gift-combos.jpg',
     alt: 'Cream rose hatbox paired with ribboned luxury surprise gift parcel',
-    eyebrow: 'Curated Doorstep Surprises',
-    headline: 'Surprise Someone You Love.',
+    eyebrow: 'Scene III · Eternal Blooms & Hampers',
+    headline: 'Gold accents that honour the moment.',
     subtitle:
-      'Hand-arranged pink rose hatboxes paired with luxury gift hampers crafted to spark genuine delight.',
-    primaryCta: { label: 'Shop Surprise Gifts', href: '/shop?category=surprise-gifts' },
-    secondaryCta: { label: 'Flower & Gift Combos', href: '/shop?category=flower-gift-combos' },
+      'Sculpted silk rose hatboxes paired with velvet-ribbon gift boxes crafted to spark instant delight at the doorstep.',
+    primaryCta: { label: 'Shop Combos', href: '/shop?category=flower-gift-combos' },
+    secondaryCta: { label: 'Surprise Gifts', href: '/shop?category=surprise-gifts' },
   },
   {
     id: 'beautiful-balloons',
     image: '/images/studio/balloon-bouquets.jpg',
     alt: 'Floating blush, pearl ivory, and champagne gold confetti balloon bouquet',
-    eyebrow: 'Helium & Confetti Studio',
-    headline: 'Beautiful Balloons. Beautiful Moments.',
+    eyebrow: 'Scene IV · Helium & Confetti Studio',
+    headline: 'Made to celebrate with you.',
     subtitle:
-      'Sculptural confetti bobos, metallic champagne clusters, and custom vinyl messages weighted for instant display.',
-    primaryCta: { label: 'Shop Balloon Bouquets', href: '/shop?category=balloon-bouquets' },
-    secondaryCta: { label: 'Explore Collection', href: '/#collections' },
+      'Floating confetti bobos, brushed champagne metallic clusters, and custom vinyl calligraphy weighted for display.',
+    primaryCta: { label: 'Shop Balloons', href: '/shop?category=balloon-bouquets' },
+    secondaryCta: { label: 'Explore Collections', href: '/#collections' },
   },
   {
     id: 'made-personal',
     image: '/images/studio/personalized-gifts.jpg',
     alt: 'Monogrammed gold-foil keepsake box tied with velvet ribbon and wax seal',
-    eyebrow: 'Bespoke Keepsakes',
-    headline: 'Thoughtful Gifts, Made Personal.',
+    eyebrow: 'Scene V · Bespoke Keepsakes',
+    headline: 'A keepsake from the very first fold.',
     subtitle:
-      'Custom names in brushed gold foil, monogrammed keepsake boxes, and wax-sealed notes tailored to one person alone.',
+      'Custom names in brushed gold foil, monogrammed keepsake boxes, and wax-sealed stationery tailored to one person alone.',
     primaryCta: { label: 'Shop Personalized', href: '/shop?category=personalized-gifts' },
     secondaryCta: { label: 'Luxury Gift Boxes', href: '/shop?category=premium-gift-boxes' },
   },
@@ -88,9 +89,12 @@ export function HeroSlider({
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const [introKey, setIntroKey] = useState(0);
+  const [revealTick, setRevealTick] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
-  const slides = SLIDES.map((slide, index) => {
+  const mappedSlides = SLIDES.map((slide, index) => {
     const override = slideImages?.[index];
     if (!override) return slide;
     return {
@@ -99,8 +103,11 @@ export function HeroSlider({
       alt: override.alt || slide.alt,
     };
   });
+  const populatedSlides = mappedSlides.filter((slide) => Boolean(slide.image));
+  const slides = populatedSlides.length > 0 ? populatedSlides : [mappedSlides[0]];
 
   const slideCount = slides.length;
+  const safeActive = active % slideCount;
 
   const goTo = useCallback(
     (index: number) => {
@@ -120,16 +127,32 @@ export function HeroSlider({
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(media.matches);
-    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    if (media.matches) setShowIntro(false);
+    const onChange = (event: MediaQueryListEvent) => {
+      setReducedMotion(event.matches);
+      if (event.matches) setShowIntro(false);
+    };
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
   }, []);
 
   useEffect(() => {
-    if (isPaused || reducedMotion) return;
+    if (isPaused || reducedMotion || showIntro) return;
     const timer = window.setInterval(nextSlide, AUTO_SLIDE_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, reducedMotion, nextSlide]);
+  }, [isPaused, reducedMotion, showIntro, nextSlide]);
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+    setRevealTick((tick) => tick + 1);
+  }, []);
+
+  const replayIntro = useCallback(() => {
+    if (reducedMotion) return;
+    setActive(0);
+    setIntroKey((key) => key + 1);
+    setShowIntro(true);
+  }, [reducedMotion]);
 
   function handleTouchStart(event: React.TouchEvent) {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -156,76 +179,95 @@ export function HeroSlider({
       onBlurCapture={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden bg-chocolate"
+      className="relative w-full overflow-hidden bg-burgundy"
     >
-      {/* Fixed-height edge-to-edge stage to avoid layout shift across slides */}
-      <div className="relative h-[580px] w-full sm:h-[650px] lg:h-[740px] xl:h-[780px]">
+      {/* Opening Balloons-to-Gift Luxury Intro */}
+      <HeroCurtainReveal key={introKey} active={showIntro} onComplete={handleIntroComplete} />
+
+      <div className="relative h-[580px] w-full sm:h-[660px] lg:h-[760px] xl:h-[810px]">
         {slides.map((slide, index) => {
-          const isCurrent = index === active;
+          const isCurrent = index === safeActive;
           return (
             <div
               key={slide.id}
               aria-hidden={!isCurrent}
               className={cn(
                 'absolute inset-0 h-full w-full',
-                !reducedMotion && 'transition-all duration-1000 ease-out',
-                isCurrent ? 'z-10 scale-100 opacity-100' : 'pointer-events-none z-0 scale-[1.04] opacity-0',
+                !reducedMotion && 'transition-opacity duration-1000 ease-out',
+                isCurrent ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
               )}
             >
-              {slide.image && (
-                <Image
-                  src={slide.image}
-                  alt={slide.alt}
-                  fill
-                  priority={index === 0}
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
+              {slide.image ? (
+                <div
+                  key={`${slide.id}-${isCurrent ? 'on' : 'off'}-${revealTick}`}
+                  className={cn(
+                    'relative h-full w-full',
+                    isCurrent && !reducedMotion && 'animate-ken-burns',
+                  )}
+                >
+                  <Image
+                    src={slide.image}
+                    alt={slide.alt}
+                    fill
+                    priority={index === 0}
+                    sizes="100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              ) : (
+                <div className="atelier-intro-stage h-full w-full" />
               )}
-              {/* Editorial dark gradient scrim for crisp WCAG readability on every slide */}
-              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(32,14,8,0.88)_0%,rgba(32,14,8,0.68)_46%,rgba(32,14,8,0.28)_100%)]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#200e08]/75 via-transparent to-[#200e08]/25" />
 
-              <div className="container-site relative flex h-full items-center pb-16 pt-8 sm:pb-20 lg:pb-16">
+              {/* Video-inspired luminous bottom vignette: keeps top photography airy while anchoring text */}
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(53,34,31,0.18)_0%,rgba(53,34,31,0.12)_42%,rgba(53,34,31,0.82)_84%,rgba(42,18,16,0.94)_100%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(53,34,31,0.72)_0%,rgba(91,23,37,0.34)_48%,transparent_88%)]" />
+              {/* Subtle architectural gold inner frame on desktop */}
+              <div className="pointer-events-none absolute inset-4 hidden rounded-2xl border border-gold/25 sm:block lg:inset-6" />
+
+              {/* Bottom-anchored editorial typography & CTAs matching video framing */}
+              <div className="container-site relative flex h-full items-end pb-16 pt-12 sm:pb-20 lg:pb-24">
                 <div className="max-w-2xl">
                   <div
                     className={cn(
-                      'inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft backdrop-blur-md',
-                      !reducedMotion && 'transition-all duration-700',
+                      'inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-gold-soft',
+                      !reducedMotion && 'transition-all duration-700 ease-out',
                       isCurrent ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
                     )}
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-gold" />
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'h-px bg-gold transition-all duration-700',
+                        isCurrent ? 'w-10' : 'w-0',
+                      )}
+                    />
                     <span>{slide.eyebrow}</span>
                   </div>
 
-                  {isCurrent ? (
-                    <h1
-                      className={cn(
-                        'display mt-5 text-[clamp(2.6rem,5.8vw,4.95rem)] leading-[1.04] text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.35)]',
-                        !reducedMotion && 'transition-all delay-75 duration-700',
-                        'translate-y-0 opacity-100',
-                      )}
-                    >
-                      {slide.headline}
-                    </h1>
-                  ) : (
-                    <h2
-                      className={cn(
-                        'display mt-5 text-[clamp(2.6rem,5.8vw,4.95rem)] leading-[1.04] text-white [text-shadow:0_4px_24px_rgba(0,0,0,0.35)]',
-                        !reducedMotion && 'transition-all delay-75 duration-700',
-                        'translate-y-4 opacity-0',
-                      )}
-                    >
-                      {slide.headline}
-                    </h2>
-                  )}
+                  {/* Masked Editorial Headline Rise */}
+                  <div className="mt-4 overflow-hidden">
+                    {isCurrent ? (
+                      <h1
+                        key={`${slide.id}-h1-${revealTick}`}
+                        className={cn(
+                          'display text-[clamp(2.45rem,5.4vw,4.75rem)] leading-[1.03] text-cream [text-shadow:0_6px_28px_rgba(24,10,8,0.55)]',
+                          !reducedMotion && 'animate-mask-rise',
+                        )}
+                      >
+                        {slide.headline}
+                      </h1>
+                    ) : (
+                      <h2 className="display text-[clamp(2.45rem,5.4vw,4.75rem)] leading-[1.03] text-cream opacity-0">
+                        {slide.headline}
+                      </h2>
+                    )}
+                  </div>
 
                   <p
                     className={cn(
-                      'mt-5 max-w-xl text-[15px] leading-[1.8] text-cream/90 sm:text-lg',
-                      !reducedMotion && 'transition-all delay-150 duration-700',
-                      isCurrent ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
+                      'mt-4 max-w-xl text-[14.5px] leading-[1.75] text-cream/90 sm:text-[17px]',
+                      !reducedMotion && 'transition-all delay-150 duration-700 ease-out',
+                      isCurrent ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0',
                     )}
                   >
                     {slide.subtitle}
@@ -233,34 +275,40 @@ export function HeroSlider({
 
                   <div
                     className={cn(
-                      'mt-8 flex flex-wrap items-center gap-3.5',
-                      !reducedMotion && 'transition-all delay-200 duration-700',
-                      isCurrent ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
+                      'mt-7 flex flex-wrap items-center gap-3.5',
+                      !reducedMotion && 'transition-all delay-200 duration-700 ease-out',
+                      isCurrent ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0',
                     )}
                   >
                     <Link
                       href={slide.primaryCta.href}
                       tabIndex={isCurrent ? 0 : -1}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-gold px-7 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-chocolate shadow-gold transition-all duration-300 hover:-translate-y-0.5 hover:bg-ivory"
+                      className="sheen-hover inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-full bg-gold px-7 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-chocolate shadow-gold transition-all duration-300 hover:-translate-y-0.5 hover:bg-cream"
                     >
                       {slide.primaryCta.label} <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={slide.secondaryCta.href}
                       tabIndex={isCurrent ? 0 : -1}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full border border-white/50 bg-white/15 px-7 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-ink"
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2.5 rounded-full border border-cream/55 bg-chocolate/35 px-7 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-cream backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-gold hover:bg-burgundy/80"
                     >
                       {slide.secondaryCta.label}
                     </Link>
                   </div>
 
-                  <div className="mt-8 hidden items-center gap-4 text-xs text-cream/85 sm:flex">
+                  <div
+                    className={cn(
+                      'mt-6 hidden items-center gap-3.5 text-xs text-cream/85 sm:flex',
+                      !reducedMotion && 'transition-all delay-300 duration-700',
+                      isCurrent ? 'opacity-100' : 'opacity-0',
+                    )}
+                  >
                     <div className="flex items-center gap-1 text-gold">
                       {[0, 1, 2, 3, 4].map((star) => (
                         <Star key={star} className="h-3.5 w-3.5 fill-current" />
                       ))}
                     </div>
-                    <span>4.9/5 · 2,400+ birthday, balloon &amp; surprise deliveries across Sri Lanka</span>
+                    <span>4.9/5 · Hand-delivered across Colombo &amp; Sri Lanka</span>
                   </div>
                 </div>
               </div>
@@ -268,22 +316,22 @@ export function HeroSlider({
           );
         })}
 
-        {/* Optional floating glass featured highlight on desktop */}
+        {/* Floating signature gift card */}
         {featuredGift && (
-          <div className="pointer-events-auto absolute bottom-8 right-10 z-20 hidden w-[300px] rounded-2xl border border-white/25 bg-[#2a120a]/65 p-5 text-white shadow-glass backdrop-blur-xl xl:block">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-soft">
+          <div className="pointer-events-auto animate-float absolute bottom-24 right-10 z-20 hidden w-[300px] rounded-2xl border border-gold/40 bg-chocolate/75 p-5 text-cream shadow-burgundy backdrop-blur-xl xl:block">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
               Studio Signature
             </p>
-            <p className="mt-1 font-serif text-xl font-medium leading-snug text-white">
+            <p className="mt-1.5 font-serif text-xl font-medium leading-snug text-cream">
               {featuredGift.name}
             </p>
-            <div className="mt-3 flex items-center justify-between border-t border-white/15 pt-3">
+            <div className="mt-3.5 flex items-center justify-between border-t border-white/15 pt-3">
               <span className="text-sm font-semibold tabular-nums text-gold-soft">
                 {formatLKR(featuredGift.price)}
               </span>
               <Link
                 href={`/product/${featuredGift.slug}`}
-                className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:text-gold-soft"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-cream transition hover:text-gold"
               >
                 Shop Set <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -291,12 +339,12 @@ export function HeroSlider({
           </div>
         )}
 
-        {/* Desktop Previous / Next arrows */}
+        {/* Desktop Arrows */}
         <button
           type="button"
           onClick={prevSlide}
           aria-label="Previous slide"
-          className="absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-black/25 text-white shadow-glass backdrop-blur-md transition hover:scale-105 hover:border-gold hover:bg-black/45 md:inline-flex xl:left-7"
+          className="absolute left-5 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-chocolate/40 text-cream shadow-glass backdrop-blur-md transition hover:scale-105 hover:border-gold hover:bg-burgundy/80 md:inline-flex xl:left-10"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -305,25 +353,29 @@ export function HeroSlider({
           type="button"
           onClick={nextSlide}
           aria-label="Next slide"
-          className="absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-black/25 text-white shadow-glass backdrop-blur-md transition hover:scale-105 hover:border-gold hover:bg-black/45 md:inline-flex xl:right-7"
+          className="absolute right-5 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-chocolate/40 text-cream shadow-glass backdrop-blur-md transition hover:scale-105 hover:border-gold hover:bg-burgundy/80 md:inline-flex xl:right-10"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
 
-        {/* Bottom-center Liquid Glass Pagination & Mobile Controls */}
-        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/30 bg-[#241008]/55 px-3.5 py-2 shadow-glass backdrop-blur-xl sm:bottom-7">
+        {/* Video-style Scene Progress Track (bottom-right desktop, centered mobile) */}
+        <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/25 bg-chocolate/65 px-3.5 py-2 shadow-glass backdrop-blur-xl sm:bottom-8 lg:left-auto lg:right-10 lg:translate-x-0">
           <button
             type="button"
             onClick={prevSlide}
             aria-label="Previous slide"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white md:hidden"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-cream/85 transition hover:bg-white/15 hover:text-cream md:hidden"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
+          <span className="hidden text-[10px] font-semibold tabular-nums tracking-[0.2em] text-gold-soft lg:inline">
+            {String(safeActive + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
+          </span>
+
           <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
             {slides.map((slide, index) => {
-              const isCurrent = index === active;
+              const isCurrent = index === safeActive;
               return (
                 <button
                   key={slide.id}
@@ -333,19 +385,43 @@ export function HeroSlider({
                   aria-label={`Go to slide ${index + 1}: ${slide.headline}`}
                   onClick={() => goTo(index)}
                   className={cn(
-                    'h-2.5 rounded-full transition-all duration-300',
-                    isCurrent ? 'w-8 bg-gold' : 'w-2.5 bg-white/45 hover:bg-white/80',
+                    'relative h-2 overflow-hidden rounded-full transition-all duration-300',
+                    isCurrent ? 'w-10 bg-white/30' : 'w-2 bg-white/45 hover:bg-white/80',
                   )}
-                />
+                >
+                  {isCurrent && (
+                    <span
+                      key={`${safeActive}-${isPaused || showIntro ? 'paused' : 'run'}`}
+                      style={
+                        !reducedMotion && !isPaused && !showIntro
+                          ? { animation: `slide-progress ${AUTO_SLIDE_MS}ms linear forwards` }
+                          : undefined
+                      }
+                      className="absolute inset-0 origin-left bg-gold"
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
+
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={replayIntro}
+              aria-label="Replay balloon to gift intro"
+              title="Replay reveal"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-gold-soft/85 transition hover:bg-white/15 hover:text-gold"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
 
           <button
             type="button"
             onClick={nextSlide}
             aria-label="Next slide"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white md:hidden"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full text-cream/85 transition hover:bg-white/15 hover:text-cream md:hidden"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

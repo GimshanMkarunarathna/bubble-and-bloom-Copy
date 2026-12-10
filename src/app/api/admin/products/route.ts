@@ -139,10 +139,13 @@ export async function DELETE(request: Request) {
     if (!product) throw new ApiError(404, 'Product not found.');
     if (product._count.orderItems > 0 || product._count.invoiceItems > 0) {
       await prisma.product.update({ where: { id }, data: { isActive: false } });
+      revalidatePath('/', 'layout');
+      revalidatePath(`/product/${product.slug}`);
       return json({ ok: true, archived: true, message: 'This product has order history, so it was archived instead of deleted.' });
     }
     await prisma.product.delete({ where: { id } });
     revalidatePath('/', 'layout');
+    revalidatePath(`/product/${product.slug}`);
     return json({ ok: true, archived: false });
   } catch (error) {
     return errorResponse(error);

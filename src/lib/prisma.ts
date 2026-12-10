@@ -1126,6 +1126,80 @@ function createUnavailablePrisma(): PrismaClient {
   });
 }
 
+function createDevFallbackProxy(realClient: PrismaClient): PrismaClient {
+  const wrapDelegate = (modelName: string, realDelegate: any) => {
+    if (!realDelegate || (typeof realDelegate !== 'object' && typeof realDelegate !== 'function')) {
+      return realDelegate;
+    }
+    return new Proxy(realDelegate, {
+      get(target, prop, receiver) {
+        if (globalForPrisma.__bbUseMock) {
+          const mockClient = getMockPrisma() as any;
+          return mockClient[modelName]?.[prop];
+        }
+        const value = Reflect.get(target, prop, receiver);
+        if (typeof value !== 'function') return value;
+        return async (...args: any[]) => {
+          if (globalForPrisma.__bbUseMock) {
+            const mockClient = getMockPrisma() as any;
+            return mockClient[modelName][prop](...args);
+          }
+          try {
+            return await value.apply(target, args);
+          } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            const name = error && typeof error === 'object' && 'name' in error ? String((error as any).name) : '';
+            if (
+              name === 'PrismaClientInitializationError' ||
+              msg.includes("Can't reach database server") ||
+              msg.includes('ECONNREFUSED')
+            ) {
+              console.warn('[db] Local DB unreachable with BB_ALLOW_MOCK=1 — using in-memory demo store for preview.');
+              globalForPrisma.__bbUseMock = true;
+              const mockClient = getMockPrisma() as any;
+              return mockClient[modelName][prop](...args);
+            }
+            throw error;
+          }
+        };
+      },
+    });
+  };
+
+  return new Proxy(realClient, {
+    get(target, prop, receiver) {
+      if (prop === 'then') return undefined;
+      if (globalForPrisma.__bbUseMock) {
+        const mockClient = getMockPrisma() as any;
+        return mockClient[prop];
+      }
+      const value = Reflect.get(target, prop, receiver);
+      if (prop === '$transaction' && typeof value === 'function') {
+        return async (fnOrOps: any, ...rest: any[]) => {
+          if (globalForPrisma.__bbUseMock) {
+            return (getMockPrisma() as any).$transaction(fnOrOps, ...rest);
+          }
+          try {
+            return await value.apply(target, [fnOrOps, ...rest]);
+          } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            const name = error && typeof error === 'object' && 'name' in error ? String((error as any).name) : '';
+            if (name === 'PrismaClientInitializationError' || msg.includes("Can't reach database server")) {
+              globalForPrisma.__bbUseMock = true;
+              return (getMockPrisma() as any).$transaction(fnOrOps, ...rest);
+            }
+            throw error;
+          }
+        };
+      }
+      if (typeof prop === 'string' && !prop.startsWith('$') && value && typeof value === 'object') {
+        return wrapDelegate(prop, value);
+      }
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
 function initPrisma(): PrismaClient {
   if (!process.env.DATABASE_URL) {
     if (mockAllowed()) {
@@ -1138,9 +1212,13 @@ function initPrisma(): PrismaClient {
   }
 
   try {
-    return new PrismaClient({
+    const client = new PrismaClient({
       log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
     });
+    if (mockAllowed()) {
+      return createDevFallbackProxy(client);
+    }
+    return client;
   } catch (error) {
     if (mockAllowed()) {
       console.warn('[db] Prisma failed to initialise (development mock enabled) — using the in-memory demo store.');

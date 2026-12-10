@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExternalLink, FileText, History, Pencil, Printer, UserRound } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { formatLKR } from '@/lib/money';
 import { formatDateTime } from '@/lib/utils';
@@ -11,6 +12,7 @@ import { InvoiceDocument, type InvoiceView } from '@/components/invoice/InvoiceD
 export const dynamic = 'force-dynamic';
 
 export default async function AdminInvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const [invoice, settings] = await Promise.all([
     prisma.invoice.findUnique({

@@ -73,13 +73,13 @@ export default async function ContactPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-ink p-6 text-cream">
+          <div className="rounded-2xl bg-burgundy p-6 text-cream shadow-burgundy">
             <p className="text-[10px] uppercase tracking-[0.2em] text-gold-soft">Bespoke &amp; group gifting</p>
-            <h2 className="mt-3 font-serif text-2xl text-white">Planning a larger celebration?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-cream/75">
+            <h2 className="mt-3 font-serif text-2xl text-cream">Planning a larger celebration?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-cream/80">
               We craft custom birthday surprise setups, balloon bouquets, and branded corporate gift hampers. Share your brief and we will send a tailored proposal.
             </p>
-            <a href={`mailto:${settings.email}?subject=Custom%20gifting%20enquiry`} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-soft">
+            <a href={`mailto:${settings.email}?subject=Custom%20gifting%20enquiry`} className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold">
               Email our team <ArrowIcon />
             </a>
           </div>

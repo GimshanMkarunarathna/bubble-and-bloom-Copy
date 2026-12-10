@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { SettingsForm } from '@/components/admin/SettingsForm';
 import { PromotionManager } from '@/components/admin/PromotionManager';
@@ -6,6 +7,7 @@ import { PromotionManager } from '@/components/admin/PromotionManager';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage() {
+  await requireAdmin();
   const [settings, promotions] = await Promise.all([
     getSettings(),
     prisma.promotion.findMany({ orderBy: { createdAt: 'desc' } }),

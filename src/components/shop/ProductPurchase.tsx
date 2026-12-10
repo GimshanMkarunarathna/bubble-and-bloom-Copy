@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Minus, Plus, ShoppingBag } from 'lucide-react';
+import { Check, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useCart, cartKey } from '@/components/providers/CartProvider';
+import { useWishlist } from '@/components/providers/WishlistProvider';
 import { useToast } from '@/components/providers/ToastProvider';
 import { formatLKR } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -13,14 +14,18 @@ export function ProductPurchase({
   product,
   options,
   image,
+  categoryName,
 }: {
   product: { id: string; slug: string; name: string; price: number; stock: number };
   options: Option[];
   image: string;
+  categoryName?: string;
 }) {
   const { addItem } = useCart();
+  const { hasItem, toggleItem } = useWishlist();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
   const [error, setError] = useState('');
   const [values, setValues] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
@@ -33,6 +38,7 @@ export function ProductPurchase({
 
   const soldOut = product.stock <= 0;
   const max = Math.max(1, Math.min(product.stock, 50));
+  const saved = hasItem(product.id);
 
   function addToBag() {
     setError('');
@@ -65,6 +71,8 @@ export function ProductPurchase({
       options: chosen,
     });
     toast(`${product.name} added to your bag.`);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1800);
   }
 
   return (
@@ -74,7 +82,7 @@ export function ProductPurchase({
           <div key={option.id}>
             <label htmlFor={`option-${option.id}`} className="field-label flex items-center gap-1">
               {option.name}
-              {option.required && <span className="text-rose-ink">*</span>}
+              {option.required && <span className="text-burgundy">*</span>}
             </label>
             {option.type === 'select' && option.values ? (
               <div className="flex flex-wrap gap-2">
@@ -87,9 +95,9 @@ export function ProductPurchase({
                       type="button"
                       onClick={() => setValues((current) => ({ ...current, [option.name]: trimmed }))}
                       className={cn(
-                        'border px-4 py-2.5 text-[11px] transition',
+                        'rounded-full border px-4 py-2 text-xs font-medium transition',
                         selected
-                          ? 'border-gold bg-gold/15 text-chocolate shadow-[inset_0_0_0_1px_rgba(216,180,119,.55)]'
+                          ? 'border-burgundy bg-burgundy text-cream shadow-soft'
                           : 'border-line-strong bg-paper text-ink-soft hover:border-gold hover:text-ink',
                       )}
                       aria-pressed={selected}
@@ -113,46 +121,88 @@ export function ProductPurchase({
         ))}
       </div>
 
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-        <div className="flex h-[50px] items-center justify-between border border-line-strong bg-paper px-1 sm:w-32">
+      <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="flex h-[50px] items-center justify-between rounded-full border border-line-strong bg-paper px-1.5 sm:w-32">
           <button
             type="button"
             onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-            className="inline-flex h-10 w-9 items-center justify-center text-ink hover:text-rose-ink disabled:opacity-40"
+            className="inline-flex h-10 w-9 items-center justify-center rounded-full text-ink hover:bg-blush/70 hover:text-burgundy disabled:opacity-40"
             disabled={quantity <= 1}
             aria-label="Decrease quantity"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="text-sm">{quantity}</span>
+          <span className="text-sm font-medium tabular-nums">{quantity}</span>
           <button
             type="button"
             onClick={() => setQuantity((value) => Math.min(max, value + 1))}
-            className="inline-flex h-10 w-9 items-center justify-center text-ink hover:text-rose-ink disabled:opacity-40"
+            className="inline-flex h-10 w-9 items-center justify-center rounded-full text-ink hover:bg-blush/70 hover:text-burgundy disabled:opacity-40"
             disabled={quantity >= max}
             aria-label="Increase quantity"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
-        <button type="button" onClick={addToBag} disabled={soldOut} className="btn btn-primary h-[50px] flex-1">
-          <ShoppingBag className="h-4 w-4" />
-          {soldOut ? 'Sold out' : `Add to bag · ${formatLKR(product.price * quantity)}`}
+
+        <button
+          type="button"
+          onClick={addToBag}
+          disabled={soldOut}
+          className={cn(
+            'btn h-[50px] flex-1',
+            justAdded ? 'border-emerald-800 bg-emerald-800 text-white' : 'btn-primary',
+          )}
+        >
+          {soldOut ? (
+            'Sold out'
+          ) : justAdded ? (
+            <>
+              <Check className="h-4 w-4" /> Added to Bag
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="h-4 w-4" /> Add to Bag · {formatLKR(product.price * quantity)}
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            toggleItem({
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              price: product.price,
+              image,
+              categoryName,
+              stock: product.stock,
+            })
+          }
+          aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+          className={cn(
+            'inline-flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border transition',
+            saved
+              ? 'border-burgundy bg-burgundy text-cream shadow-soft'
+              : 'border-line-strong bg-paper text-ink hover:border-burgundy hover:text-burgundy',
+          )}
+        >
+          <Heart className={cn('h-4 w-4', saved && 'fill-current')} />
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 border border-rose/30 bg-rose/5 px-3 py-2 text-xs text-rose-ink">
+        <p role="alert" className="mt-3 rounded-xl border border-rose/30 bg-rose/10 px-3.5 py-2.5 text-xs text-burgundy">
           {error}
         </p>
       )}
 
-      <p className="mt-4 text-[11px] leading-relaxed text-muted">
+      <p className="mt-4 text-xs leading-relaxed text-muted">
         {soldOut
-          ? 'This piece is currently sold out. Contact the studio for the next available date.'
+          ? 'This piece is currently sold out. Contact our Colombo studio for the next available date.'
           : product.stock <= 5
-            ? `Only ${product.stock} left in the studio — made and wrapped to order.`
-            : 'Made to order in our Colombo studio. Delivery is scheduled with you after checkout.'}
+            ? `Only ${product.stock} left in the studio — handcrafted and ribbon-wrapped to order.`
+            : 'Made to order in our Colombo studio. Delivery date is confirmed with you right after checkout.'}
       </p>
     </div>
   );

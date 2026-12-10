@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import { Providers } from '@/components/providers/Providers';
 import { FloatingWhatsApp } from '@/components/ui/FloatingWhatsApp';
+import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const serif = Cormorant_Garamond({
@@ -19,10 +20,8 @@ const sans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'Bubble & Bloom | Luxury Gift Boxes & Balloon Bouquets',
     template: '%s | Bubble & Bloom',
@@ -40,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fff8f0',
+  themeColor: '#FFF9F1',
   colorScheme: 'light',
 };
 

@@ -3,15 +3,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
+type RevealVariant = 'up' | 'zoom' | 'left' | 'right';
+
+const variantClass: Record<RevealVariant, string> = {
+  up: 'reveal',
+  zoom: 'reveal-zoom',
+  left: 'reveal-left',
+  right: 'reveal-right',
+};
+
 export function Reveal({
   children,
   className,
   delay = 0,
+  variant = 'up',
   as: Tag = 'div',
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  variant?: RevealVariant;
   as?: 'div' | 'section' | 'article' | 'li';
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -33,7 +44,7 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.1, rootMargin: '0px 0px -36px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -42,7 +53,7 @@ export function Reveal({
   return (
     <Tag
       ref={ref as never}
-      className={cn('reveal', visible && 'is-visible', className)}
+      className={cn(variantClass[variant], visible && 'is-visible', className)}
       style={{ transitionDelay: visible ? `${delay}ms` : undefined }}
     >
       {children}

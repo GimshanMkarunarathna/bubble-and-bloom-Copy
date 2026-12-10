@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Search, ShoppingBag } from 'lucide-react';
 import type { OrderStatus, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { formatLKR } from '@/lib/money';
 import { formatDate } from '@/lib/utils';
 import { ORDER_STATUS_LABEL } from '@/lib/constants';
@@ -18,6 +19,7 @@ export default async function AdminOrdersPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; payment?: string }>;
 }) {
+  await requireAdmin();
   const { q, status, payment } = await searchParams;
   const where: Prisma.OrderWhereInput = {
     ...(status && STATUSES.includes(status as OrderStatus) ? { status: status as OrderStatus } : {}),

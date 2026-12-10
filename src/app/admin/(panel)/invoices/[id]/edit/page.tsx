@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { toDateInput } from '@/lib/utils';
 import { InvoiceEditor } from '@/components/admin/InvoiceEditor';
@@ -7,6 +8,7 @@ import { InvoiceEditor } from '@/components/admin/InvoiceEditor';
 export const dynamic = 'force-dynamic';
 
 export default async function EditInvoicePage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const [settings, invoice, customers, products] = await Promise.all([
     getSettings(),

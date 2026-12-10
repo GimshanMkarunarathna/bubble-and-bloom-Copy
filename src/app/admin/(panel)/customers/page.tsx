@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Search, UserRound, Users } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { formatLKR } from '@/lib/money';
 import { formatDate, initials } from '@/lib/utils';
 import { AddCustomerButton } from '@/components/admin/CustomerForms';
@@ -13,6 +14,7 @@ export default async function AdminCustomersPage({
 }: {
   searchParams: Promise<{ q?: string; type?: string }>;
 }) {
+  await requireAdmin();
   const { q, type } = await searchParams;
   const where: Prisma.UserWhereInput = {
     role: 'CUSTOMER',

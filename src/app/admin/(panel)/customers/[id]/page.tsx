@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FileText, Mail, MapPin, MessageCircle, Phone, ShoppingBag, UserRound } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { formatLKR } from '@/lib/money';
 import { formatDate, initials } from '@/lib/utils';
 import { OrderStatusBadge, PaymentStatusBadge } from '@/components/ui/ProductCard';
@@ -10,6 +11,7 @@ import { CustomerEditForm } from '@/components/admin/CustomerForms';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminCustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const customer = await prisma.user.findUnique({
     where: { id },

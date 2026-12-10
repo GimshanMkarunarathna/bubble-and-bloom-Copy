@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FileText, Plus, Search } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { formatLKR } from '@/lib/money';
 import { formatDate } from '@/lib/utils';
 import { PaymentStatusBadge } from '@/components/ui/ProductCard';
@@ -13,6 +14,7 @@ export default async function AdminInvoicesPage({
 }: {
   searchParams: Promise<{ q?: string; payment?: string }>;
 }) {
+  await requireAdmin();
   const { q, payment } = await searchParams;
   const paymentStatuses = ['UNPAID', 'PARTIAL', 'PAID', 'REFUNDED'] as const;
   const where: Prisma.InvoiceWhereInput = {

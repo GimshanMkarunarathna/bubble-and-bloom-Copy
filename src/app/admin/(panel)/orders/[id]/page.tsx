@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Check, FileText, Gift, MapPin, MessageCircle, Phone, Printer, Truck, UserRound } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { formatLKR } from '@/lib/money';
 import { formatDate, formatDateTime } from '@/lib/utils';
@@ -12,6 +13,7 @@ import { OrderManager } from '@/components/admin/OrderManager';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const [order, settings] = await Promise.all([
     prisma.order.findUnique({

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Plus, Search, Package } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { formatLKR } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { DeleteProductButton } from '@/components/admin/DeleteProductButton';
@@ -14,6 +15,7 @@ export default async function AdminProductsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; category?: string }>;
 }) {
+  await requireAdmin();
   const { q, status, category } = await searchParams;
   const where: Prisma.ProductWhereInput = {
     ...(q

@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/auth';
 import { getWebsiteImageManagerData } from '@/lib/website-images';
 import { WebsiteImageManager } from '@/components/admin/WebsiteImageManager';
 
@@ -5,6 +6,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Website Content & Image Manager' };
 
 export default async function AdminWebsiteImagesPage() {
+  await requireAdmin();
   const initialData = await getWebsiteImageManagerData();
 
   return (

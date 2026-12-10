@@ -10,7 +10,7 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
 
   if (!current) {
     return (
-      <div className="flex aspect-[4/5] items-center justify-center border border-line bg-blush text-xs uppercase tracking-label text-muted">
+      <div className="flex aspect-[4/5] items-center justify-center rounded-3xl border border-line bg-blush text-xs uppercase tracking-label text-muted">
         Image coming soon
       </div>
     );
@@ -18,8 +18,8 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
 
   return (
     <div>
-      <div className="relative border border-gold/25 bg-paper p-1.5 shadow-soft sm:p-2">
-        <div className="group relative aspect-[4/5] overflow-hidden bg-blush">
+      <div className="relative overflow-hidden rounded-3xl border border-gold/35 bg-paper p-2 shadow-lift sm:p-2.5">
+        <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-blush">
           <Image
             src={current.url}
             alt={current.alt || name}
@@ -28,14 +28,15 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover transition duration-[1200ms] ease-out group-hover:scale-[1.03]"
           />
-          <div className="pointer-events-none absolute inset-3 border border-white/20" />
-          <span className="pointer-events-none absolute bottom-3 right-3 bg-ivory/90 px-2.5 py-1 text-[8px] uppercase tracking-label text-gold-ink backdrop-blur">
+          <div className="pointer-events-none absolute inset-3 rounded-xl border border-white/25" />
+          <span className="pointer-events-none absolute bottom-3.5 right-3.5 bg-ivory/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-burgundy backdrop-blur-md">
             Wrapped by hand
           </span>
         </div>
       </div>
+
       {images.length > 1 && (
-        <div className="mt-3 grid grid-cols-4 gap-2.5">
+        <div className="mt-3.5 grid grid-cols-4 gap-3">
           {images.map((image, index) => (
             <button
               key={`${image.url}-${index}`}
@@ -44,11 +45,13 @@ export function ProductGallery({ images, name }: { images: { url: string; alt: s
               aria-label={`View image ${index + 1}`}
               aria-current={active === index}
               className={cn(
-                'relative aspect-square overflow-hidden border bg-blush p-0.5 transition',
-                active === index ? 'border-gold' : 'border-transparent hover:border-line-strong',
+                'relative aspect-square overflow-hidden rounded-xl border bg-blush p-0.5 transition',
+                active === index
+                  ? 'border-burgundy ring-2 ring-gold/55'
+                  : 'border-line opacity-75 hover:border-gold hover:opacity-100',
               )}
             >
-              <span className="relative block h-full w-full overflow-hidden">
+              <span className="relative block h-full w-full overflow-hidden rounded-lg">
                 <Image src={image.url} alt="" fill sizes="120px" className="object-cover" />
               </span>
             </button>

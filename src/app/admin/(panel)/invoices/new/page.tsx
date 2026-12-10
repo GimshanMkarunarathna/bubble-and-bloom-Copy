@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { toDateInput } from '@/lib/utils';
 import { InvoiceEditor, type InvoiceInitial } from '@/components/admin/InvoiceEditor';
@@ -10,6 +11,7 @@ export default async function NewInvoicePage({
 }: {
   searchParams: Promise<{ order?: string; customer?: string }>;
 }) {
+  await requireAdmin();
   const { order: orderId, customer: customerId } = await searchParams;
   const [settings, customers, products, order, customer] = await Promise.all([
     getSettings(),

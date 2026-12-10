@@ -67,7 +67,7 @@ export function CartDrawer({ deliveryFee, freeDeliveryThreshold }: { deliveryFee
                     {item.image && <Image src={item.image} alt={item.name} fill sizes="80px" className="object-cover" />}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <Link href={`/product/${item.slug}`} onClick={closeCart} className="font-serif text-lg leading-tight hover:text-rose-ink">
+                    <Link href={`/product/${item.slug}`} onClick={closeCart} className="font-serif text-lg leading-tight hover:text-burgundy">
                       {item.name}
                     </Link>
                     {item.options.length > 0 && (
@@ -99,12 +99,12 @@ export function CartDrawer({ deliveryFee, freeDeliveryThreshold }: { deliveryFee
                         </button>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-[13px] font-medium">{formatLKR(item.price * item.quantity)}</span>
+                        <span className="text-[13px] font-medium tabular-nums">{formatLKR(item.price * item.quantity)}</span>
                         <button
                           type="button"
                           onClick={() => removeItem(item.key)}
                           aria-label={`Remove ${item.name}`}
-                          className="text-muted transition hover:text-rose-ink"
+                          className="text-muted transition hover:text-burgundy"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

@@ -162,7 +162,7 @@ function QuickViewModal({ product, onClose }: { product: QuickViewProduct; onClo
               </div>
             )}
             {discountPct && !soldOut && (
-              <span className="absolute left-3.5 top-3.5 rounded-full bg-rose-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white shadow-soft">
+              <span className="absolute left-3.5 top-3.5 bg-burgundy px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream shadow-soft">
                 Save {discountPct}%
               </span>
             )}

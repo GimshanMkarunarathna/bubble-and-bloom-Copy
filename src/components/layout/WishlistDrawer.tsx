@@ -98,7 +98,7 @@ export function WishlistDrawer() {
                           toast(`${item.name} added to your bag.`);
                           closeWishlist();
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-[11px] font-medium text-cream transition hover:bg-rose-ink"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-burgundy px-3.5 py-2 text-[11px] font-medium text-cream transition hover:bg-wine"
                       >
                         <ShoppingBag className="h-3.5 w-3.5" /> Add to cart
                       </button>

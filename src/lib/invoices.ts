@@ -3,6 +3,7 @@ import type { PaymentStatus, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getSettings } from '@/lib/settings';
 import { ApiError } from '@/lib/security';
+import { getSiteUrl } from '@/lib/site-url';
 import type { z } from 'zod';
 import type { invoiceSchema } from '@/lib/validation';
 
@@ -218,11 +219,9 @@ export async function updateInvoice(invoiceId: string, input: InvoiceInput, admi
 }
 
 export function invoicePublicUrl(token: string): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  return `${base.replace(/\/$/, '')}/invoice/${token}`;
+  return `${getSiteUrl()}/invoice/${token}`;
 }
 
 export function orderPublicUrl(token: string): string {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  return `${base.replace(/\/$/, '')}/order/${token}`;
+  return `${getSiteUrl()}/order/${token}`;
 }

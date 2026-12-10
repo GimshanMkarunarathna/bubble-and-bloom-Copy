@@ -80,7 +80,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   }
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 bg-paper p-3 shadow-soft transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/55 hover:shadow-lift sm:p-4">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-paper p-2.5 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:border-gold/70 hover:shadow-lift sm:p-3.5">
       <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-blush">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
           {image ? (
@@ -109,27 +109,27 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
               className="object-cover opacity-0 transition duration-[800ms] ease-out group-hover:scale-[1.05] group-hover:opacity-100"
             />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-chocolate/35 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-burgundy/40 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
         </Link>
 
-        {/* Single clean top-left badge */}
-        <div className="pointer-events-none absolute left-3 top-3 z-10">
+        {/* Clean architectural top-left merchandising tag */}
+        <div className="pointer-events-none absolute left-2.5 top-2.5 z-10">
           {soldOut ? (
-            <span className="inline-flex rounded-full bg-chocolate/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream backdrop-blur-sm">
+            <span className="inline-block bg-chocolate/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-sm">
               Sold Out
             </span>
           ) : discountPct ? (
-            <span className="inline-flex rounded-full bg-rose-ink px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-white shadow-soft">
+            <span className="inline-block bg-burgundy px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream shadow-soft">
               Save {discountPct}%
             </span>
           ) : product.isNewArrival ? (
-            <span className="inline-flex rounded-full bg-gold px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-chocolate shadow-soft">
+            <span className="inline-block bg-gold px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-chocolate shadow-soft">
               New
             </span>
           ) : null}
         </div>
 
-        {/* Top-right Wishlist Heart */}
+        {/* Top-right Wishlist Heart (min 40px target, crisp interactive control) */}
         <button
           type="button"
           onClick={() =>
@@ -145,10 +145,10 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           }
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           className={cn(
-            'absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300',
+            'absolute right-2.5 top-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300',
             saved
-              ? 'border-rose-ink bg-rose-ink text-white shadow-soft'
-              : 'border-white/75 bg-white/80 text-ink shadow-glass-sm backdrop-blur-md hover:scale-105 hover:border-rose-ink hover:text-rose-ink',
+              ? 'border-burgundy bg-burgundy text-cream shadow-soft'
+              : 'border-white/80 bg-ivory/85 text-ink shadow-glass-sm backdrop-blur-md hover:scale-105 hover:border-burgundy hover:text-burgundy',
           )}
         >
           <Heart className={cn('h-4 w-4', saved && 'fill-current')} strokeWidth={1.7} />
@@ -159,21 +159,21 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
           type="button"
           onClick={() => openQuickView(product)}
           aria-label={`Quick view ${product.name}`}
-          className="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-center gap-2 rounded-full border border-white/80 bg-white/85 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink shadow-glass-sm backdrop-blur-md transition-all duration-300 hover:bg-white sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+          className="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex min-h-[38px] items-center justify-center gap-2 rounded-full border border-white/85 bg-ivory/90 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink shadow-glass-sm backdrop-blur-md transition-all duration-300 hover:bg-white sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
         >
-          <Eye className="h-3.5 w-3.5 text-rose-ink" />
+          <Eye className="h-3.5 w-3.5 text-wine" />
           Quick View
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-3.5">
         {product.category && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-ink">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-gold-ink">
             {product.category.name}
           </p>
         )}
 
-        <h3 className="mt-1.5 font-serif text-[20px] font-medium leading-[1.24] text-ink transition-colors group-hover:text-rose-ink sm:text-[22px]">
+        <h3 className="mt-1 font-serif text-[19px] font-medium leading-[1.22] text-ink transition-colors group-hover:text-burgundy sm:text-[21px]">
           <Link href={`/product/${product.slug}`} className="line-clamp-2">
             {product.name}
           </Link>
@@ -187,30 +187,30 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </div>
 
         {product.shortDescription && (
-          <p className="mt-2 hidden line-clamp-2 text-[13px] leading-relaxed text-muted sm:block">
+          <p className="mt-1.5 hidden line-clamp-2 text-[13px] leading-relaxed text-muted sm:block">
             {product.shortDescription}
           </p>
         )}
 
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3.5">
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={soldOut}
             className={cn(
-              'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all duration-300',
+              'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] transition-all duration-300',
               soldOut
                 ? 'cursor-not-allowed border border-line bg-cream text-muted'
                 : justAdded
-                  ? 'bg-emerald-700 text-white shadow-soft'
-                  : 'border border-ink bg-ink text-cream hover:border-rose-ink hover:bg-rose-ink hover:shadow-soft',
+                  ? 'bg-emerald-800 text-white shadow-soft'
+                  : 'border border-burgundy bg-burgundy text-cream hover:border-wine hover:bg-wine hover:shadow-burgundy',
             )}
           >
             {soldOut ? (
               'Sold Out'
             ) : justAdded ? (
               <>
-                <Check className="h-4 w-4" /> Added to Cart
+                <Check className="h-4 w-4" /> Added to Bag
               </>
             ) : (
               <>

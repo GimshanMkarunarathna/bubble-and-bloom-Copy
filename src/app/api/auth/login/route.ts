@@ -12,8 +12,13 @@ export async function POST(request: Request) {
       return json({ error: 'Too many sign-in attempts. Please wait a few minutes and try again.' }, 429);
     }
 
-    const user = await prisma.user.findUnique({ where: { email: input.email } });
-    if (!user || !user.passwordHash || user.role !== 'CUSTOMER') {
+    const user = await prisma.user.findFirst({
+      where: {
+        email: { equals: input.email, mode: 'insensitive' },
+        role: 'CUSTOMER',
+      },
+    });
+    if (!user || !user.passwordHash) {
       return json({ error: 'The email or password is incorrect.' }, 401);
     }
     const valid = await verifyPassword(input.password, user.passwordHash);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AlertTriangle, Boxes, PackageX, Warehouse } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { formatDateTime } from '@/lib/utils';
 import { cn } from '@/lib/utils';
@@ -9,6 +10,7 @@ import { StockAdjustButton } from '@/components/admin/StockAdjustButton';
 export const dynamic = 'force-dynamic';
 
 export default async function InventoryPage() {
+  await requireAdmin();
   const settings = await getSettings();
   const [products, movements, allProducts] = await Promise.all([
     prisma.product.findMany({
